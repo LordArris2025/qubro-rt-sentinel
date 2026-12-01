@@ -1,0 +1,25 @@
+# tickprobe output captured on the QNX 8.0 Quick Start QEMU guest
+# Date: 2026-12-01. Host: Manjaro Linux x86_64 with KVM. Guest image: qnx_sdp8.0_qemu_quickstart_20260902.
+# Built with: qcc -Vgcc_ntox86_64 -std=gnu11 -O2 -Wall tickprobe.c  (agent/tools/tickprobe.c)
+# Run as root on the guest: ./tickprobe
+
+platform: QNX, cycles_per_sec=3000109197
+ClockPeriod(CLOCK_MONOTONIC): 1000000 ns
+clock_getres(CLOCK_MONOTONIC): 1000000 ns
+SCHED_FIFO/50: ok
+
+Test 1: relative clock_nanosleep (actual time slept vs requested)
+  request 50 us          n=200  min=   200.4  avg=   996.9  max=  1279.4 us
+  request 100 us         n=200  min=   292.6  avg=   997.1  max=  1424.0 us
+  request 250 us         n=200  min=   585.9  avg=  1008.8  max=  1719.1 us
+  request 500 us         n=200  min=   720.1  avg=  1003.9  max=  1744.7 us
+  request 1000 us        n=200  min=  1629.4  avg=  1998.7  max=  2359.8 us
+  request 2000 us        n=200  min=  2579.2  avg=  2999.1  max=  3276.4 us
+
+Test 2: periodic TIMER_ABSTIME wake-to-wake interval
+  period 500 us          n=1999 min=     0.5  avg=   499.8  max=  2108.5 us
+                         2000 wake-ups in ~1 s (ideal 2000)
+  period 1000 us         n=998  min=     1.1  avg=  1000.0  max=  2427.8 us
+                         999 wake-ups in ~1 s (ideal 1000)
+  period 2000 us         n=499  min=  1786.0  avg=  2000.0  max=  2183.5 us
+                         500 wake-ups in ~1 s (ideal 500)

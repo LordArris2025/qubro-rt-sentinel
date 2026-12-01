@@ -1,0 +1,5 @@
+# MVP collector is stdlib-only (Python 3.9+).
+# Add when you build the web dashboard (milestone 3):
+# fastapi
+# uvicorn
+# websockets

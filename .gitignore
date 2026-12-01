@@ -1,0 +1,13 @@
+.env
+.env.*
+*.key
+*.pem
+*.kev
+build/
+__pycache__/
+*.pyc
+*.log
+.venv/
+.DS_Store
+# raw benchmark data over a few MB should not be committed
+bench/data/*.big
