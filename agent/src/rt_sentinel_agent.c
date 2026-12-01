@@ -26,6 +26,7 @@
 #include <math.h>
 #include <pthread.h>
 #include <sched.h>
+#include <semaphore.h>
 #include <signal.h>
 #include <stdarg.h>
 #include <stdbool.h>
@@ -67,6 +68,7 @@ static int      g_port = 9090;
 static bool     g_stress = false;
 static bool     g_pi = false;
 static int      g_procfd = -1;
+static sem_t    g_hog_go;              /* low -> hog: "I hold the lock now" */
 
 static int g_sampler_policy, g_sampler_prio;
 
@@ -104,6 +106,25 @@ static void spin_us(double us) {       /* busy-wait using the cycle counter */
     uint64_t start = ClockCycles();
     uint64_t need = (uint64_t)(us * (double)g_cps / 1e6);
     while (ClockCycles() - start < need) { /* burn CPU */ }
+}
+
+/* Busy-wait like spin_us(), but also count interruptions: any jump of the cycle
+ * counter larger than ~100 us between two reads means this thread was descheduled
+ * (preempted by a higher-priority thread on the same CPU). Diagnostic only. */
+static void spin_us_gaps(double us, int *gaps, double *maxgap_us) {
+    uint64_t start = ClockCycles(), prev = start;
+    uint64_t need = (uint64_t)(us * (double)g_cps / 1e6);
+    uint64_t lim = (uint64_t)(100.0 * (double)g_cps / 1e6);
+    for (;;) {
+        uint64_t now = ClockCycles();
+        if (now - prev > lim) {
+            (*gaps)++;
+            double g = (double)(now - prev) * 1e6 / (double)g_cps;
+            if (g > *maxgap_us) *maxgap_us = g;
+        }
+        prev = now;
+        if (now - start >= need) break;
+    }
 }
 
 static void set_rt(int prio, const char *who) {
@@ -182,11 +203,27 @@ static void *low_thread(void *arg) {   /* holds the resource, low priority  */
     (void)arg;
     set_rt(PRIO_LOW, "low");
     pin_cpu0("low");
+    int diag_left = 6;
     while (g_run) {
         pthread_mutex_lock(&g_res);
-        spin_us(3000);
+        uint64_t t_lock = ClockCycles();
+        /* v1.2: release the hog only AFTER the lock is held, so the hog always
+         * preempts the lock holder (deterministic inversion, no timing luck). */
+        sem_post(&g_hog_go);
+        int gaps = 0; double maxgap = 0;
+        spin_us_gaps(1500, &gaps, &maxgap);
+        struct sched_param dsp;
+        int pol = SchedGet(0, 0, &dsp);
+        spin_us_gaps(1500, &gaps, &maxgap);   /* critical section: 3 ms of CPU */
+        uint64_t t_done = ClockCycles();
         pthread_mutex_unlock(&g_res);
-        usleep(7000);
+        if (diag_left > 0) {
+            fprintf(stderr, "diag: low: prio_in_lock=%d policy=%d hold_wall_us=%.0f "
+                    "interruptions=%d max_gap_us=%.0f\n", dsp.sched_priority, pol,
+                    (double)(t_done - t_lock) * 1e6 / (double)g_cps, gaps, maxgap);
+            diag_left--;
+        }
+        usleep(50000);                 /* idle so each episode is separate  */
     }
     return NULL;
 }
@@ -195,9 +232,17 @@ static void *hog_thread(void *arg) {   /* medium-priority CPU hog           */
     (void)arg;
     set_rt(PRIO_HOG, "hog");
     pin_cpu0("hog");
+    int diag_left = 6;
     while (g_run) {
-        spin_us(20000);
-        usleep(10000);
+        sem_wait(&g_hog_go);           /* starts when low holds the lock    */
+        uint64_t t0 = ClockCycles();
+        int gaps = 0; double maxgap = 0;
+        spin_us_gaps(20000, &gaps, &maxgap);   /* 20 ms of CPU, higher than low */
+        if (diag_left > 0) {
+            fprintf(stderr, "diag: hog: ran_wall_us=%.0f interruptions=%d max_gap_us=%.0f\n",
+                    (double)(ClockCycles() - t0) * 1e6 / (double)g_cps, gaps, maxgap);
+            diag_left--;
+        }
     }
     return NULL;
 }
@@ -344,9 +389,16 @@ int main(int argc, char **argv) {
     int rc = pthread_mutexattr_setprotocol(&ra, g_pi ? PTHREAD_PRIO_INHERIT : PTHREAD_PRIO_NONE);
     if (rc != EOK) fprintf(stderr, "warn: setprotocol: %s\n", strerror(rc));
     pthread_mutex_init(&g_res, &ra);
+    {
+        int got = -1;
+        pthread_mutexattr_getprotocol(&ra, &got);
+        fprintf(stderr, "diag: requested protocol %s, attr readback %d (INHERIT=%d NONE=%d PROTECT=%d)\n",
+                g_pi ? "INHERIT" : "NONE", got, PTHREAD_PRIO_INHERIT, PTHREAD_PRIO_NONE, PTHREAD_PRIO_PROTECT);
+    }
 
     win_reset(&g_win);
 
+    sem_init(&g_hog_go, 0, 0);
     pthread_t t_s, t_l, t_h;
     pthread_create(&t_s, NULL, sampler_thread, NULL);
     if (g_stress) {

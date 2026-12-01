@@ -1,0 +1,39 @@
+# Diagnostic output from rt_sentinel_agent --stress-test on the QNX 8.0 Quick Start QEMU guest
+# Date: 2026-12-01. Guest: 8 vCPUs (Intel 686 F6M158S9 3000MHz), x86_64, clock tick 1 ms.
+# Each line is printed by the agent itself (first 6 episodes per thread).
+# hold_wall_us = wall-clock time the low-priority thread held the shared mutex.
+# The critical section needs 3 ms of CPU; anything above that is time spent preempted.
+
+## Without priority inheritance (--stress-test)
+diag: requested protocol NONE, attr readback 1 (INHERIT=0 NONE=1 PROTECT=2)
+diag: hog: ran_wall_us=20000 interruptions=1 max_gap_us=183
+diag: low: prio_in_lock=10 policy=1 hold_wall_us=22593 interruptions=1 max_gap_us=20897
+diag: hog: ran_wall_us=20000 interruptions=1 max_gap_us=134
+diag: low: prio_in_lock=10 policy=1 hold_wall_us=23796 interruptions=3 max_gap_us=352
+diag: hog: ran_wall_us=20000 interruptions=0 max_gap_us=0
+diag: low: prio_in_lock=10 policy=1 hold_wall_us=24091 interruptions=0 max_gap_us=0
+diag: hog: ran_wall_us=20000 interruptions=0 max_gap_us=0
+diag: low: prio_in_lock=10 policy=1 hold_wall_us=24005 interruptions=0 max_gap_us=0
+diag: hog: ran_wall_us=20006 interruptions=0 max_gap_us=0
+diag: low: prio_in_lock=10 policy=1 hold_wall_us=23674 interruptions=0 max_gap_us=0
+diag: hog: ran_wall_us=20000 interruptions=1 max_gap_us=1703
+diag: low: prio_in_lock=10 policy=1 hold_wall_us=23954 interruptions=1 max_gap_us=1095
+
+## With priority inheritance (--stress-test --pi)
+diag: requested protocol INHERIT, attr readback 0 (INHERIT=0 NONE=1 PROTECT=2)
+diag: hog: ran_wall_us=20000 interruptions=2 max_gap_us=1527
+diag: low: prio_in_lock=10 policy=1 hold_wall_us=3376 interruptions=1 max_gap_us=1722
+diag: hog: ran_wall_us=20000 interruptions=3 max_gap_us=3046
+diag: low: prio_in_lock=10 policy=1 hold_wall_us=4943 interruptions=1 max_gap_us=147
+diag: hog: ran_wall_us=20000 interruptions=1 max_gap_us=3063
+diag: low: prio_in_lock=10 policy=1 hold_wall_us=4943 interruptions=0 max_gap_us=0
+diag: hog: ran_wall_us=20000 interruptions=1 max_gap_us=3042
+diag: low: prio_in_lock=10 policy=1 hold_wall_us=3817 interruptions=0 max_gap_us=0
+diag: hog: ran_wall_us=20000 interruptions=1 max_gap_us=3043
+diag: low: prio_in_lock=10 policy=1 hold_wall_us=3890 interruptions=0 max_gap_us=0
+diag: hog: ran_wall_us=20000 interruptions=1 max_gap_us=3118
+diag: low: prio_in_lock=10 policy=1 hold_wall_us=4889 interruptions=0 max_gap_us=0
+
+# Reading: without PI the 20 ms hog runs while the low-priority thread holds the lock, so the lock is held
+# ~24 ms instead of 3 ms. With PI the holder is boosted, preempts the hog for ~3 ms and releases in 3-5 ms.
+# (prio_in_lock is sampled before the waiter has necessarily blocked, so it is not proof either way.)
