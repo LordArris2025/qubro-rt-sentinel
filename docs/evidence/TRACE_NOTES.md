@@ -10,7 +10,7 @@ Status words: **VERIFIED** = observed and evidence is in this repository. **PEND
 
 ## How the traces were captured (VERIFIED)
 
-On the guest, with `rt_sentinel_agent` v1.2 running in the background (binary md5 on guest and host build were identical):
+On the guest, with `rt_sentinel_agent` v1.2 running in the background (the guest binary and the host build had the same md5):
 
 ```
 /tmp/rt_sentinel_agent --stress-test        > /tmp/agent_nopi.log 2>&1 &
@@ -22,46 +22,51 @@ tracelogger -s 3 -f /tmp/inv_pi.kev
 
 Files were copied to the host over HTTP and decoded with `traceprinter -f FILE`.
 
-| File | Bytes |
-|---|---|
-| `trace-inversion-nopi-qemu.kev` | 1,429,635 |
-| `trace-inversion-pi-qemu.kev` | 1,600,607 |
+| Raw trace | Bytes | In this repository? |
+|---|---|---|
+| `inv_nopi.kev` | 1,429,635 | No. Kept locally. `scripts/sync.sh` refuses `*.kev` files by design. |
+| `inv_pi.kev` | 1,600,607 | No. Kept locally. |
 
-Header of the decoded trace: `TRACE_ENCODING: 16 byte events`, `TRACE_CPU_NUM: 8`, `TRACE_SYS_RELEASE: 8.0.0`, `TRACE_CYCLES_PER_SEC: 3000282973`.
+What is in the repository instead are decoded text excerpts, each with the trace header (`TRACE_ENCODING: 16 byte events`, `TRACE_CPU_NUM: 8`, `TRACE_SYS_RELEASE: 8.0.0`, `TRACE_CYCLES_PER_SEC: 3000282973`):
+
+- [`trace-excerpt-nopi-qemu.txt`](trace-excerpt-nopi-qemu.txt): window around the first contended lock, no PI.
+- [`trace-excerpt-pi-qemu.txt`](trace-excerpt-pi-qemu.txt): window around the first contended lock, with PI.
+
+Both are filtered to the agent process and to `SYNC_MUTEX` events. The filter keeps a `SYNC_MUTEX_UNLOCK` on another mutex (`0x272560d620`) in the no-PI excerpt; it is not part of the agent's lock.
 
 ## Event types seen (VERIFIED)
 
-- Thread state: `THRUNNING`, `THREADY`, `THINTR`, `THCONDVAR`, `THRECEIVE`, `THMUTEX` (thread blocked on a mutex).
-- Kernel calls: `KER_CALL` and `KER_EXIT` pairs, including `SYNC_MUTEX_LOCK/80` with the mutex address in `sync_p:`, and `SYNC_MUTEX_UNLOCK`.
+- Thread state: `THRUNNING`, `THREADY`, `THINTR`, `THCONDVAR`, `THRECEIVE`, `THSEM`, `THNANOSLEEP`, `THMUTEX` (thread blocked on a mutex).
+- Kernel calls: `KER_CALL` and `KER_EXIT` pairs, including `SYNC_MUTEX_LOCK/80` with the mutex address in `sync_p:`, and `SYNC_MUTEX_UNLOCK/81`.
 - System: `SEND_IPI_64` / `IPI_64`, `INT_DELIVER`, timer events.
 
 Limits of the format (VERIFIED from the decoded text):
 
-- Thread-state lines carry only `pid` and `tid`. They carry no thread name and no priority.
-- `KER_CALL` and `KER_EXIT` lines carry no `pid`/`tid`. The calling thread has to be matched from the nearby `THMUTEX` / `THRUNNING` lines.
+- Thread-state lines carry only `pid` and `tid`. They carry no thread name and no priority, so a priority change itself is not visible.
+- `KER_CALL` and `KER_EXIT` lines carry no `pid`/`tid`. In the two excerpts the caller can be matched from the nearby `THMUTEX` line, and the unlocker from the thread that was last `THRUNNING` on the same CPU.
 
-## What the trace shows
+## What the excerpts show
 
-Thread roles in the agent process come from `pidin` of an earlier run of the same binary, not from the trace: tid 2 = sampler (FIFO 50), tid 3 = low-priority lock holder (FIFO 10), tid 4 = hog (FIFO 30).
+Thread roles come from `pidin` of an earlier run of the same binary, not from the trace: tid 2 = sampler (FIFO 50), tid 3 = low-priority lock holder (FIFO 10), tid 4 = hog (FIFO 30).
 
-Without priority inheritance (`--stress-test`), mutex `0x2b71456040`:
+**No PI** (mutex `0x2b71456040`, pid 761885):
 
-```
-KER_CALL  :SYNC_MUTEX_LOCK/80 sync_p:0x0000002b71456040
-THREAD    :THMUTEX     pid:761885 tid:2      <- sampler blocks on the mutex
-THREAD    :THRUNNING   pid:761885 tid:4      <- hog runs, not the lock holder
-```
+1. tid 2 calls `SYNC_MUTEX_LOCK` and becomes `THMUTEX`.
+2. tid 4 (hog) runs for 18,050.6 us, in many `THREADY`/`THRUNNING` slices, then waits on `THSEM`.
+3. tid 3 (holder) runs for 3,016.3 us, then calls `SYNC_MUTEX_UNLOCK` (on CPU 0, where tid 3 was running).
+4. tid 2 becomes ready and `SYNC_MUTEX_LOCK` returns 1.6 us after the unlock.
 
-With priority inheritance (`--stress-test --pi`), mutex `0x3bb7af7040`:
+Total time inside the lock call: 21,069.8 us. The holder, with priority 10, only ran after the middle-priority hog had finished.
 
-```
-KER_CALL  :SYNC_MUTEX_LOCK/80 sync_p:0x0000003bb7af7040
-THREAD    :THREADY     pid:843805 tid:3      <- lock holder made ready
-THREAD    :THMUTEX     pid:843805 tid:2      <- sampler blocks on the mutex
-THREAD    :THRUNNING   pid:843805 tid:3      <- lock holder runs, not the hog
-```
+**With PI** (mutex `0x3bb7af7040`, pid 843805):
 
-Blocked time of the `SYNC_MUTEX_LOCK` call, `KER_EXIT` time minus `KER_CALL` time, converted with `TRACE_CYCLES_PER_SEC`. These are the first four lock/exit pairs in each file:
+1. tid 2 calls `SYNC_MUTEX_LOCK`. tid 3 (holder) becomes `THREADY` before tid 2 becomes `THMUTEX`.
+2. tid 3 runs straight away, with no hog in between, for 3,006.5 us, then calls `SYNC_MUTEX_UNLOCK`.
+3. `SYNC_MUTEX_LOCK` returns 2.9 us after the unlock. The hog runs only after the sampler goes to `THNANOSLEEP`.
+
+Total time inside the lock call: 3,011.5 us. This is consistent with priority inheritance. The trace does not show the priority value, so the boost itself is not directly observed.
+
+Blocked time of `SYNC_MUTEX_LOCK` (`KER_EXIT` time minus `KER_CALL` time, converted with `TRACE_CYCLES_PER_SEC`), first four lock/exit pairs in each full trace:
 
 | Trace | Pair 1 | Pair 2 | Pair 3 | Pair 4 |
 |---|---|---|---|---|
@@ -72,11 +77,12 @@ These agree with the agent's own measurements in [`bench/RESULTS.md`](../../benc
 
 ## Caveats
 
-- One capture per scenario, 3 seconds each. Only the first four lock/exit pairs of each were checked by hand. **NOT MEASURED:** the distribution over all pairs.
+- One capture per scenario, 3 seconds each. Only the first four lock/exit pairs of each were computed. **NOT MEASURED:** the distribution over all pairs.
+- Holder attribution by "last thread running on the same CPU" was checked on one instance per scenario only.
 - The tid-to-role mapping was taken from `pidin` of another run of the same binary and assumed identical.
-- `THMUON_MUTEX` also appears in the traces (544 and 555 lines). Its meaning was not checked against documentation, so it is not used for any claim.
-- The count 84 of `SYNC_MUTEX_LOCK` in the PI trace counts both `KER_CALL` and `KER_EXIT` lines.
+- `THMUON_MUTEX` also appears in the traces (544 and 555 lines). Its meaning was not checked against documentation, so no claim uses it.
 - QEMU timing is affected by host scheduling.
+- Observed while testing: after `kill` (SIGTERM) the agent process stayed alive with its main thread in `REPLY` state and still held TCP port 9090; `kill -9` ended it. Cause not investigated.
 
 ## PENDING
 

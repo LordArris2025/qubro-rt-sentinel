@@ -1,0 +1,56 @@
+TRACEPRINTER version 1.02
+TRACEPARSER LIBRARY version 1.02
+ -- HEADER FILE INFORMATION -- 
+            TRACE_DATE:: Tue Dec  1 12:45:57 2026
+       TRACE_VER_MAJOR:: 2
+       TRACE_VER_MINOR:: 01
+   TRACE_LITTLE_ENDIAN:: TRUE
+        TRACE_ENCODING:: 16 byte events
+       TRACE_BOOT_DATE:: Tue Dec  1 11:16:04 2026
+  TRACE_CYCLES_PER_SEC:: 3000282973
+         TRACE_CPU_NUM:: 8
+         TRACE_SYSNAME:: QNX
+        TRACE_NODENAME:: qnxqemu
+     TRACE_SYS_RELEASE:: 8.0.0
+     TRACE_SYS_VERSION:: 2026/06/05-16:26:03EDT
+         TRACE_MACHINE:: x86pc
+     TRACE_SYSPAGE_LEN:: 2672
+       TRACE_FILE_NAME:: /tmp/inv_nopi.kev
+TRACE_TRACELOGGER_ARGS:: tracelogger -s 3 -f /tmp/inv_nopi.kev
+ -- KERNEL EVENTS -- 
+--- excerpt: lines 2490-3010, filtered to pid 761885 and SYNC_MUTEX events ---
+t:0xeb7b5c1ddab CPU:00 SYSTEM          :TIMER              pid:761885 tid:2 timer_id:-1 flags:0x00000003 ACTIVE ABSOLUTE
+t:0xeb7b5c1df6d CPU:00 THREAD          :THREADY            pid:761885 tid:2 
+t:0xeb7b5c1f0d8 CPU:00 THREAD          :THRUNNING          pid:761885 tid:2 
+t:0xeb7b5c21030 CPU:00 KER_CALL        :SYNC_MUTEX_LOCK/80 sync_p:0x0000002b71456040
+t:0xeb7b5c21d8e CPU:00 THREAD          :THMUTEX            pid:761885 tid:2 
+t:0xeb7b5c21ed6 CPU:00 THREAD          :THRUNNING          pid:761885 tid:4 
+t:0xeb7b64ab5b7 CPU:00 THREAD          :THREADY            pid:761885 tid:4 
+t:0xeb7b64bd6dd CPU:00 THREAD          :THRUNNING          pid:761885 tid:4 
+t:0xeb7b67714c8 CPU:00 THREAD          :THREADY            pid:761885 tid:4 
+t:0xeb7b6778a77 CPU:00 THREAD          :THRUNNING          pid:761885 tid:4 
+t:0xeb7b72f9f30 CPU:00 THREAD          :THREADY            pid:761885 tid:4 
+t:0xeb7b730ad13 CPU:00 THREAD          :THRUNNING          pid:761885 tid:4 
+t:0xeb7b75bfaa8 CPU:00 THREAD          :THREADY            pid:761885 tid:4 
+t:0xeb7b75c71e5 CPU:00 THREAD          :THRUNNING          pid:761885 tid:4 
+t:0xeb7b8148657 CPU:00 THREAD          :THREADY            pid:761885 tid:4 
+t:0xeb7b815936b CPU:00 THREAD          :THRUNNING          pid:761885 tid:4 
+t:0xeb7b840e114 CPU:00 THREAD          :THREADY            pid:761885 tid:4 
+t:0xeb7b84155a3 CPU:00 THREAD          :THRUNNING          pid:761885 tid:4 
+t:0xeb7b8fb6304 CPU:00 THREAD          :THREADY            pid:761885 tid:4 
+t:0xeb7b8fc6bf6 CPU:00 THREAD          :THRUNNING          pid:761885 tid:4 
+t:0xeb7b8fc7d42 CPU:00 THREAD          :THSEM              pid:761885 tid:4 
+t:0xeb7b8fc7e90 CPU:00 THREAD          :THRUNNING          pid:761885 tid:3 
+t:0xeb7b9565f77 CPU:00 THREAD          :THREADY            pid:761885 tid:3 
+t:0xeb7b956d822 CPU:00 THREAD          :THRUNNING          pid:761885 tid:3 
+t:0xeb7b984f861 CPU:01 KER_CALL        :SYNC_MUTEX_UNLOCK/81 sync_p:0x000000272560d620
+t:0xeb7b9850307 CPU:01 KER_EXIT        :SYNC_MUTEX_UNLOCK/81 ret_val:0 empty:0x00000000
+t:0xeb7b9869520 CPU:00 KER_CALL        :SYNC_MUTEX_UNLOCK/81 sync_p:0x0000002b71456040
+t:0xeb7b9869cfe CPU:00 THREAD          :THREADY            pid:761885 tid:2 
+t:0xeb7b9869f3d CPU:00 KER_EXIT        :SYNC_MUTEX_UNLOCK/81 ret_val:0 empty:0x00000000
+t:0xeb7b986a0fd CPU:00 THREAD          :THREADY            pid:761885 tid:3 
+t:0xeb7b986a294 CPU:00 THREAD          :THRUNNING          pid:761885 tid:2 
+t:0xeb7b986a7ae CPU:00 KER_EXIT        :SYNC_MUTEX_LOCK/80 ret_val:0 empty:0x00000000
+t:0xeb7b986bb3c CPU:00 THREAD          :THNANOSLEEP        pid:761885 tid:2 
+t:0xeb7b986bc69 CPU:00 THREAD          :THRUNNING          pid:761885 tid:3 
+t:0xeb7b986d1ac CPU:00 THREAD          :THNANOSLEEP        pid:761885 tid:3 
