@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.3 (2026-12-02)
+- Gate A (kernel trace) passed on the QNX 8.0 QEMU image: `tracelogger` records and the host `traceprinter` decodes scheduling and mutex events (`THMUTEX`, `THRUNNING`, `SYNC_MUTEX_LOCK` with the mutex address).
+- Trace of the inversion scenario: the sampler's blocked `SYNC_MUTEX_LOCK` call took about 21 ms without PI and about 3 ms with PI (first four lock/exit pairs of each trace). The excerpt shows the hog running while the lock holder waits (no PI) and the holder running first (PI).
+- New evidence: `docs/evidence/TRACE_NOTES.md`, `trace-excerpt-nopi-qemu.txt`, `trace-excerpt-pi-qemu.txt`. Raw `.kev` files are not committed (`scripts/sync.sh` blocks them by design).
+- Known limits recorded: one capture per scenario, trace lines carry no thread name or priority, `kill` (SIGTERM) did not end the agent cleanly in one test.
+
 ## v1.2 (2026-12-01)
 - Deterministic priority-inversion scenario: the hog thread is released by a semaphore only after the low-priority thread has taken the lock, so inversion no longer depends on timing luck.
 - Agent prints a few `diag:` lines (mutex protocol read-back, lock hold time, preemption count) to stderr to show the mechanism.
@@ -20,6 +26,6 @@
 - Status: not yet verified on a QNX 8.0 target.
 
 ## Planned
-- v2: resource manager `/dev/sentinel`, pulses, trace-gate decision.
+- v2: resource manager `/dev/sentinel`, pulses.
 - v3: trace analyzer, AI explanation, dashboard.
 - v4: codelab, evidence docs, demo video, submission.
