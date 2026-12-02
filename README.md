@@ -1,51 +1,144 @@
 # Qubro RT-Sentinel
 
-**Find and fix priority inversion on QNX 8.0.**
+**Find and fix priority inversion on QNX 8.0, with numbers from the kernel trace.**
 
-A native C agent for QNX SDP 8.0 measures real-time scheduling jitter with `ClockCycles()` and streams it to a Python host tool. A built-in stress mode reproduces priority inversion, and `--pi` shows the fix.
-
-> **Version: v1 (bring-up).** Code is written but not yet verified on a QNX 8.0 target. See [CHANGELOG.md](CHANGELOG.md).
+A native C agent for QNX SDP 8.0 measures real-time scheduling jitter with `ClockCycles()` and streams it to a Python host tool. A stress mode reproduces priority inversion on purpose, and `--pi` applies the fix (`PTHREAD_PRIO_INHERIT`). The QNX kernel trace (`tracelogger` + `traceprinter`) shows the same event from the kernel's side.
 
 | | |
 |---|---|
-| Category | Developer Tooling & Host Tools |
-| QNX version | QNX SDP 8.0 |
-| Target | QEMU guest, x86_64 (aarch64: `make ARCH=aarch64`) |
-| Toolchain | `qcc` (QNX SDP 8.0), `-Vgcc_ntox86_64` |
-| Host | Python 3.9+ on Linux |
-| License | MIT |
+| Hackathon | QNX 8.0 Global Hackathon, category Developer Tooling & Host Tools |
+| QNX version | QNX SDP 8.0 (target OS 8.0.0, `x86pc`) |
+| Target | QEMU guest, x86_64 (Quick Start image, `mkqnximage`) |
+| Toolchain | `qcc`, variant `gcc_ntox86_64` |
+| Host | Linux x86_64 with KVM, Python 3.9+ (standard library only) |
+| License | MIT (the `LICENSE` file is added when the repository is made public) |
+| Version | v1.3, see [CHANGELOG.md](CHANGELOG.md) |
 
-## Build and run
+## Status (what is verified and what is not)
+
+Status words: **VERIFIED** = observed on a QNX 8.0 guest and the evidence is in this repository. **PENDING** = not done yet. **NOT MEASURED** = deliberately not claimed.
+
+| Item | Status | Evidence |
+|---|---|---|
+| Agent builds with `qcc` and runs on QNX 8.0 (QEMU) | VERIFIED | [bench/RESULTS.md](bench/RESULTS.md), [docs/evidence/](docs/evidence/) |
+| Telemetry reaches the host over TCP 9090 | VERIFIED | `bench/runs/*.jsonl` |
+| Priority inversion reproduced, and fixed with priority inheritance | VERIFIED (QEMU) | [bench/RESULTS.md](bench/RESULTS.md), [docs/evidence/priority-inversion-diag-qemu.txt](docs/evidence/priority-inversion-diag-qemu.txt) |
+| Kernel trace captured and decoded on the QEMU image | VERIFIED | [docs/evidence/TRACE_NOTES.md](docs/evidence/TRACE_NOTES.md) |
+| Clock tick of the guest is 1 ms | VERIFIED | [docs/evidence/tickprobe-qemu.txt](docs/evidence/tickprobe-qemu.txt) |
+| Automatic trace analyzer (names blocked thread, holder, hog) | PENDING | not implemented yet |
+| Resource manager `/dev/sentinel`, pulses | PENDING | not implemented yet |
+| Dashboard, AI explanation | PENDING | not implemented yet |
+| Real hardware (Raspberry Pi 4 or x86 board) | NOT MEASURED | all numbers below are QEMU numbers |
+| `make ARCH=aarch64` | NOT MEASURED | the Makefile has the variant; never built |
+
+## Results (QNX 8.0 on QEMU, 2026-12-01)
+
+| Scenario | Sampler response, max | Missed periods per frame |
+|---|---|---|
+| Baseline | 39.7 us | 0.08 |
+| Priority inversion (`--stress-test`) | about 21 ms typical, 27.0 ms worst | 7.2 |
+| With priority inheritance (`--stress-test --pi`) | 3.1 to 3.56 ms | 0.9 |
+
+Kernel trace of the blocked `SYNC_MUTEX_LOCK` call (first four lock/exit pairs of each trace, cycles converted with `TRACE_CYCLES_PER_SEC`): about **21.1 to 21.3 ms without PI** and about **3.01 to 3.03 ms with PI**. Without PI the trace shows the middle-priority hog running while the low-priority lock holder waits; with PI the holder runs first. Details and the raw event lines: [docs/evidence/TRACE_NOTES.md](docs/evidence/TRACE_NOTES.md).
+
+Caveats: one run per scenario, runs of different length, one 84.7 ms baseline outlier (probably QEMU host scheduling), baseline recorded with agent v1.1. Full list in [bench/RESULTS.md](bench/RESULTS.md). QEMU numbers are not hardware numbers.
+
+## Build and run (the path that was tested)
+
+All commands below were run on Manjaro Linux x86_64 with SDP 8.0 in `~/qnx800`.
+
+**1. Build the agent (host, bash).** The SDP environment script works in bash only.
 
 ```bash
 source ~/qnx800/qnxsdp-env.sh
-./scripts/verify_env.sh                       # checks qcc, QEMU/KVM
-cd agent && make                              # -> build/x86_64/rt_sentinel_agent
-
-scp build/x86_64/rt_sentinel_agent <user>@<guest_ip>:/tmp/
-# on the QNX guest (as root):
-#   /tmp/rt_sentinel_agent                    baseline
-#   /tmp/rt_sentinel_agent --stress-test      priority inversion
-#   /tmp/rt_sentinel_agent --stress-test --pi with priority inheritance
-
-# on the host
-python3 host/sentinel_host.py --host <guest_ip> --threshold-us 100
+./scripts/verify_env.sh
+cd agent && make            # -> build/x86_64/rt_sentinel_agent
 ```
 
-Agent options: `--port N` (9090), `--period-us N` (1000), `--stress-test`, `--pi`.
+**2. Boot the QNX 8.0 guest (host).**
 
-## QNX APIs used (agent/src/rt_sentinel_agent.c)
-
-`ClockCycles()`, `SYSPAGE_ENTRY(qtime)`, `SchedGet()`, `pthread_setschedparam()` (SCHED_FIFO), `ThreadCtl(_NTO_TCTL_RUNMASK)`, `devctl()` with `DCMD_PROC_INFO` / `DCMD_PROC_TIDSTATUS` on `/proc/self/as`, `pthread_mutexattr_setprotocol()`, `clock_nanosleep()`.
-
-## Layout
-
-```
-agent/     QNX target agent (C) + Makefile (qcc)
-host/      Python host collector
-scripts/   verify_env.sh, sync.sh
+```bash
+cd ~/qnx800/images/qemu/qemu
+mkqnximage --run
 ```
 
-## License
+**3. Give host and guest an address.** `mkqnximage` creates `tap0`/`br0` but the guest gets no DHCP lease, so use static addresses. If `ip -d link show tap0` shows `master br0`, use `br0` below, otherwise `tap0`.
 
-MIT, see [LICENSE](LICENSE). QNX is a trademark of BlackBerry Limited; this is an independent community project, not affiliated with or endorsed by BlackBerry or QNX.
+```bash
+# host
+sudo ip link set br0 up
+sudo ip addr add 172.31.1.1/24 dev br0
+sudo iptables -I INPUT -s 172.31.1.0/24 -p tcp --dport 8000 -j ACCEPT
+# guest (QEMU window, terminal)
+ifconfig vtnet0 inet 172.31.1.11 netmask 255.255.255.0
+ping -c 2 172.31.1.1
+```
+
+**4. Copy the binary to the guest over HTTP** (SSH with the default credentials was refused on this image).
+
+```bash
+# host
+cd agent/build/x86_64 && python3 -m http.server 8000 --bind 172.31.1.1
+# guest
+cd /tmp
+python3 -c "import urllib.request as u; u.urlretrieve('http://172.31.1.1:8000/rt_sentinel_agent','rt_sentinel_agent')"
+chmod +x rt_sentinel_agent
+```
+
+**5. Run a scenario on the guest, and the collector on the host.**
+
+```bash
+# guest: pick one
+/tmp/rt_sentinel_agent                      # baseline
+/tmp/rt_sentinel_agent --stress-test        # priority inversion
+/tmp/rt_sentinel_agent --stress-test --pi   # with priority inheritance
+# host
+python3 host/sentinel_host.py --host 172.31.1.11 --log run.jsonl
+```
+
+The first agent line shows the settings, for example `rt_sentinel_agent: cps=... period=2000us tick=1000us port=9090 stress=1 pi=0`. In stress mode a few `diag:` lines show the mutex protocol read-back and how long the lock was held (about 22 to 24 ms without PI, 3.4 to 4.9 ms with PI).
+
+Options. Agent: `--port N` (default 9090), `--period-us N` (default 2000, two clock ticks), `--stress-test`, `--pi`. Host: `--host`, `--port`, `--threshold-us` (default 1000), `--log FILE`.
+
+**6. Capture a kernel trace (guest), decode it (host).**
+
+```bash
+# guest, with the agent running in the background
+tracelogger -s 3 -f /tmp/inv.kev
+# host, after copying inv.kev over; traceprinter is in the SDP
+traceprinter -f inv.kev > inv.txt
+```
+
+Raw `.kev` files are not committed (`scripts/sync.sh` refuses them by design); decoded excerpts are in `docs/evidence/`.
+
+## QNX APIs and tools used
+
+In [agent/src/rt_sentinel_agent.c](agent/src/rt_sentinel_agent.c): `ClockCycles()`, `ClockPeriod()`, `SYSPAGE_ENTRY(qtime)`, `SchedGet()`, `pthread_setschedparam()` (`SCHED_FIFO`), `ThreadCtl(_NTO_TCTL_RUNMASK)`, `devctl()` with `DCMD_PROC_INFO` and `DCMD_PROC_TIDSTATUS` on `/proc/self/as`, `pthread_mutexattr_setprotocol()` (`PTHREAD_PRIO_NONE` / `PTHREAD_PRIO_INHERIT`), `clock_nanosleep()`.
+
+Tools: `qcc`, `mkqnximage`, `tracelogger` (guest), `traceprinter` (host SDP), `pidin`.
+
+## Design notes and limits
+
+- The sampler thread runs at `SCHED_FIFO` 50 and wakes every `--period-us`. The guest clock tick is 1 ms, so timing below about 1 ms is quantised on this image; the default period is therefore 2 ticks.
+- In stress mode all threads are pinned to CPU 0 so the inversion repeats: low thread (FIFO 10) holds the mutex and needs 3 ms of CPU inside it, the hog (FIFO 30) burns 20 ms, the sampler (FIFO 50) locks the same mutex every period.
+- One host client at a time. A stale `sentinel_host.py` steals the connection (`pkill -f sentinel_host.py`).
+- In one test `kill` (SIGTERM) did not end the agent cleanly; `kill -9` did. Cause not investigated.
+- With PI the response is not back at baseline: the sampler still waits for the 3 ms critical section itself. That residual is expected.
+
+## Repository layout
+
+```
+agent/src/rt_sentinel_agent.c   QNX target agent (C)
+agent/Makefile                  qcc build
+agent/tools/tickprobe.c         clock tick probe
+host/sentinel_host.py           Python collector (alerts, JSONL log)
+scripts/verify_env.sh           checks qcc and QEMU/KVM
+scripts/sync.sh                 commit helper with secret scan
+bench/RESULTS.md, bench/runs/   measured results and raw telemetry
+docs/evidence/                  traces, probes, diagnostic output
+CHANGELOG.md
+```
+
+## License and trademarks
+
+MIT. QNX is a trademark of BlackBerry Limited. This is an independent community project, not affiliated with or endorsed by BlackBerry or QNX. No license keys, credentials or personal data are stored in this repository.
