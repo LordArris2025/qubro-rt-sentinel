@@ -1,0 +1,213 @@
+Qubro RT-Sentinel trace analysis
+================================
+
+#1  mutex 0x2b71456040  waiter tid 2 (pid 761885)  blocked 21069.8 us  at t=25496.0 us
+    holder: tid 3, ran 3007.0 us in the window (source: running)
+    other:  tid 4 prio 30 ran 17927.2 us (85% of window)
+    verdict: PRIORITY_INVERSION - tid 4 (prio 30, between holder 10 and waiter 50) ran 85% of the window
+
+#2  mutex 0x2b71456040  waiter tid 2 (pid 761885)  blocked 21317.3 us  at t=99515.2 us
+    holder: tid 3, ran 2877.6 us in the window (source: running)
+    other:  tid 4 prio 30 ran 17793.6 us (83% of window)
+    verdict: PRIORITY_INVERSION - tid 4 (prio 30, between holder 10 and waiter 50) ran 83% of the window
+
+#3  mutex 0x2b71456040  waiter tid 2 (pid 761885)  blocked 21242.2 us  at t=173576.3 us
+    holder: tid 3, ran 2830.3 us in the window (source: running)
+    other:  tid 4 prio 30 ran 17759.0 us (84% of window)
+    verdict: PRIORITY_INVERSION - tid 4 (prio 30, between holder 10 and waiter 50) ran 84% of the window
+
+#4  mutex 0x2b71456040  waiter tid 2 (pid 761885)  blocked 21190.3 us  at t=247517.7 us
+    holder: tid 3, ran 2869.7 us in the window (source: running)
+    other:  tid 4 prio 30 ran 17604.8 us (83% of window)
+    verdict: PRIORITY_INVERSION - tid 4 (prio 30, between holder 10 and waiter 50) ran 83% of the window
+
+#5  mutex 0x2b71456040  waiter tid 2 (pid 761885)  blocked 21140.7 us  at t=321514.9 us
+    holder: tid 3, ran 2982.9 us in the window (source: running)
+    other:  tid 4 prio 30 ran 17515.2 us (83% of window)
+    verdict: PRIORITY_INVERSION - tid 4 (prio 30, between holder 10 and waiter 50) ran 83% of the window
+
+#6  mutex 0x2b71456040  waiter tid 2 (pid 761885)  blocked 21228.6 us  at t=395522.1 us
+    holder: tid 3, ran 2978.7 us in the window (source: running)
+    other:  tid 4 prio 30 ran 17566.6 us (83% of window)
+    verdict: PRIORITY_INVERSION - tid 4 (prio 30, between holder 10 and waiter 50) ran 83% of the window
+
+#7  mutex 0x2b71456040  waiter tid 2 (pid 761885)  blocked 21286.7 us  at t=469516.5 us
+    holder: tid 3, ran 2919.7 us in the window (source: running)
+    other:  tid 4 prio 30 ran 17759.9 us (83% of window)
+    verdict: PRIORITY_INVERSION - tid 4 (prio 30, between holder 10 and waiter 50) ran 83% of the window
+
+#8  mutex 0x2b71456040  waiter tid 2 (pid 761885)  blocked 21120.2 us  at t=543577.8 us
+    holder: tid 3, ran 2908.5 us in the window (source: running)
+    other:  tid 4 prio 30 ran 17639.7 us (84% of window)
+    verdict: PRIORITY_INVERSION - tid 4 (prio 30, between holder 10 and waiter 50) ran 84% of the window
+
+#9  mutex 0x2b71456040  waiter tid 2 (pid 761885)  blocked 21133.1 us  at t=617519.9 us
+    holder: tid 3, ran 2944.8 us in the window (source: running)
+    other:  tid 4 prio 30 ran 17678.7 us (84% of window)
+    verdict: PRIORITY_INVERSION - tid 4 (prio 30, between holder 10 and waiter 50) ran 84% of the window
+
+#10  mutex 0x2b71456040  waiter tid 2 (pid 761885)  blocked 21197.2 us  at t=691516.4 us
+    holder: tid 3, ran 2978.8 us in the window (source: running)
+    other:  tid 4 prio 30 ran 17630.3 us (83% of window)
+    verdict: PRIORITY_INVERSION - tid 4 (prio 30, between holder 10 and waiter 50) ran 83% of the window
+
+#11  mutex 0x2b71456040  waiter tid 2 (pid 761885)  blocked 21211.7 us  at t=765512.5 us
+    holder: tid 3, ran 2973.6 us in the window (source: running)
+    other:  tid 4 prio 30 ran 17596.8 us (83% of window)
+    verdict: PRIORITY_INVERSION - tid 4 (prio 30, between holder 10 and waiter 50) ran 83% of the window
+
+#12  mutex 0x2b71456040  waiter tid 2 (pid 761885)  blocked 21218.2 us  at t=839516.3 us
+    holder: tid 3, ran 2871.8 us in the window (source: running)
+    other:  tid 4 prio 30 ran 17690.2 us (83% of window)
+    verdict: PRIORITY_INVERSION - tid 4 (prio 30, between holder 10 and waiter 50) ran 83% of the window
+
+#13  mutex 0x2b71456040  waiter tid 2 (pid 761885)  blocked 21112.2 us  at t=913575.5 us
+    holder: tid 3, ran 2917.8 us in the window (source: running)
+    other:  tid 4 prio 30 ran 17670.7 us (84% of window)
+    verdict: PRIORITY_INVERSION - tid 4 (prio 30, between holder 10 and waiter 50) ran 84% of the window
+
+#14  mutex 0x2b71456040  waiter tid 2 (pid 761885)  blocked 21183.5 us  at t=987517.0 us
+    holder: tid 3, ran 2912.4 us in the window (source: running)
+    other:  tid 4 prio 30 ran 17624.0 us (83% of window)
+    verdict: PRIORITY_INVERSION - tid 4 (prio 30, between holder 10 and waiter 50) ran 83% of the window
+
+#15  mutex 0x2b71456040  waiter tid 2 (pid 761885)  blocked 21189.5 us  at t=1061516.4 us
+    holder: tid 3, ran 2970.9 us in the window (source: running)
+    other:  tid 4 prio 30 ran 17613.8 us (83% of window)
+    verdict: PRIORITY_INVERSION - tid 4 (prio 30, between holder 10 and waiter 50) ran 83% of the window
+
+#16  mutex 0x2b71456040  waiter tid 2 (pid 761885)  blocked 21217.6 us  at t=1135521.3 us
+    holder: tid 3, ran 2978.0 us in the window (source: running)
+    other:  tid 4 prio 30 ran 17558.2 us (83% of window)
+    verdict: PRIORITY_INVERSION - tid 4 (prio 30, between holder 10 and waiter 50) ran 83% of the window
+
+#17  mutex 0x2b71456040  waiter tid 2 (pid 761885)  blocked 21139.0 us  at t=1209493.7 us
+    holder: tid 3, ran 2943.7 us in the window (source: running)
+    other:  tid 4 prio 30 ran 17733.0 us (84% of window)
+    verdict: PRIORITY_INVERSION - tid 4 (prio 30, between holder 10 and waiter 50) ran 84% of the window
+
+#18  mutex 0x2b71456040  waiter tid 2 (pid 761885)  blocked 21255.0 us  at t=1283576.9 us
+    holder: tid 3, ran 2919.4 us in the window (source: running)
+    other:  tid 4 prio 30 ran 17769.9 us (84% of window)
+    verdict: PRIORITY_INVERSION - tid 4 (prio 30, between holder 10 and waiter 50) ran 84% of the window
+
+#19  mutex 0x2b71456040  waiter tid 2 (pid 761885)  blocked 21182.9 us  at t=1357555.7 us
+    holder: tid 3, ran 2941.2 us in the window (source: running)
+    other:  tid 4 prio 30 ran 17597.3 us (83% of window)
+    verdict: PRIORITY_INVERSION - tid 4 (prio 30, between holder 10 and waiter 50) ran 83% of the window
+
+#20  mutex 0x2b71456040  waiter tid 2 (pid 761885)  blocked 21141.9 us  at t=1431527.4 us
+    holder: tid 3, ran 3012.0 us in the window (source: running)
+    other:  tid 4 prio 30 ran 17476.7 us (83% of window)
+    verdict: PRIORITY_INVERSION - tid 4 (prio 30, between holder 10 and waiter 50) ran 83% of the window
+
+#21  mutex 0x2b71456040  waiter tid 2 (pid 761885)  blocked 21207.0 us  at t=1505516.6 us
+    holder: tid 3, ran 2973.7 us in the window (source: running)
+    other:  tid 4 prio 30 ran 17589.8 us (83% of window)
+    verdict: PRIORITY_INVERSION - tid 4 (prio 30, between holder 10 and waiter 50) ran 83% of the window
+
+#22  mutex 0x2b71456040  waiter tid 2 (pid 761885)  blocked 21247.2 us  at t=1579516.5 us
+    holder: tid 3, ran 2785.9 us in the window (source: running)
+    other:  tid 4 prio 30 ran 17814.3 us (84% of window)
+    verdict: PRIORITY_INVERSION - tid 4 (prio 30, between holder 10 and waiter 50) ran 84% of the window
+
+#23  mutex 0x2b71456040  waiter tid 2 (pid 761885)  blocked 21275.6 us  at t=1653577.2 us
+    holder: tid 3, ran 2877.2 us in the window (source: running)
+    other:  tid 4 prio 30 ran 17830.6 us (84% of window)
+    verdict: PRIORITY_INVERSION - tid 4 (prio 30, between holder 10 and waiter 50) ran 84% of the window
+
+#24  mutex 0x2b71456040  waiter tid 2 (pid 761885)  blocked 21140.3 us  at t=1727556.0 us
+    holder: tid 3, ran 2913.2 us in the window (source: running)
+    other:  tid 4 prio 30 ran 17600.4 us (83% of window)
+    verdict: PRIORITY_INVERSION - tid 4 (prio 30, between holder 10 and waiter 50) ran 83% of the window
+
+#25  mutex 0x2b71456040  waiter tid 2 (pid 761885)  blocked 21184.3 us  at t=1801517.5 us
+    holder: tid 3, ran 2970.9 us in the window (source: running)
+    other:  tid 4 prio 30 ran 17427.3 us (82% of window)
+    verdict: PRIORITY_INVERSION - tid 4 (prio 30, between holder 10 and waiter 50) ran 82% of the window
+
+#26  mutex 0x2b71456040  waiter tid 2 (pid 761885)  blocked 21223.5 us  at t=1875520.1 us
+    holder: tid 3, ran 2978.1 us in the window (source: running)
+    other:  tid 4 prio 30 ran 17602.7 us (83% of window)
+    verdict: PRIORITY_INVERSION - tid 4 (prio 30, between holder 10 and waiter 50) ran 83% of the window
+
+#27  mutex 0x2b71456040  waiter tid 2 (pid 761885)  blocked 21221.2 us  at t=1949516.2 us
+    holder: tid 3, ran 2881.8 us in the window (source: running)
+    other:  tid 4 prio 30 ran 17771.2 us (84% of window)
+    verdict: PRIORITY_INVERSION - tid 4 (prio 30, between holder 10 and waiter 50) ran 84% of the window
+
+#28  mutex 0x2b71456040  waiter tid 2 (pid 761885)  blocked 21293.7 us  at t=2023578.2 us
+    holder: tid 3, ran 2946.0 us in the window (source: running)
+    other:  tid 4 prio 30 ran 17812.4 us (84% of window)
+    verdict: PRIORITY_INVERSION - tid 4 (prio 30, between holder 10 and waiter 50) ran 84% of the window
+
+#29  mutex 0x2b71456040  waiter tid 2 (pid 761885)  blocked 21122.3 us  at t=2097548.6 us
+    holder: tid 3, ran 2929.0 us in the window (source: running)
+    other:  tid 4 prio 30 ran 17638.1 us (84% of window)
+    verdict: PRIORITY_INVERSION - tid 4 (prio 30, between holder 10 and waiter 50) ran 84% of the window
+
+#30  mutex 0x2b71456040  waiter tid 2 (pid 761885)  blocked 21124.3 us  at t=2171545.4 us
+    holder: tid 3, ran 3011.9 us in the window (source: running)
+    other:  tid 4 prio 30 ran 17461.8 us (83% of window)
+    verdict: PRIORITY_INVERSION - tid 4 (prio 30, between holder 10 and waiter 50) ran 83% of the window
+
+#31  mutex 0x2b71456040  waiter tid 2 (pid 761885)  blocked 21237.9 us  at t=2245524.2 us
+    holder: tid 3, ran 3016.9 us in the window (source: running)
+    other:  tid 4 prio 30 ran 18132.3 us (85% of window)
+    verdict: PRIORITY_INVERSION - tid 4 (prio 30, between holder 10 and waiter 50) ran 85% of the window
+
+#32  mutex 0x2b71456040  waiter tid 2 (pid 761885)  blocked 21304.0 us  at t=2319532.5 us
+    holder: tid 3, ran 3022.8 us in the window (source: running)
+    other:  tid 4 prio 30 ran 18188.8 us (85% of window)
+    verdict: PRIORITY_INVERSION - tid 4 (prio 30, between holder 10 and waiter 50) ran 85% of the window
+
+#33  mutex 0x2b71456040  waiter tid 2 (pid 761885)  blocked 21136.5 us  at t=2393541.5 us
+    holder: tid 3, ran 2918.9 us in the window (source: running)
+    other:  tid 4 prio 30 ran 17821.1 us (84% of window)
+    verdict: PRIORITY_INVERSION - tid 4 (prio 30, between holder 10 and waiter 50) ran 84% of the window
+
+#34  mutex 0x2b71456040  waiter tid 2 (pid 761885)  blocked 21110.7 us  at t=2467554.3 us
+    holder: tid 3, ran 2904.6 us in the window (source: running)
+    other:  tid 4 prio 30 ran 17410.5 us (82% of window)
+    verdict: PRIORITY_INVERSION - tid 4 (prio 30, between holder 10 and waiter 50) ran 82% of the window
+
+#35  mutex 0x2b71456040  waiter tid 2 (pid 761885)  blocked 21210.0 us  at t=2541548.6 us
+    holder: tid 3, ran 2972.5 us in the window (source: running)
+    other:  tid 4 prio 30 ran 17490.3 us (82% of window)
+    verdict: PRIORITY_INVERSION - tid 4 (prio 30, between holder 10 and waiter 50) ran 82% of the window
+
+#36  mutex 0x2b71456040  waiter tid 2 (pid 761885)  blocked 21203.6 us  at t=2615498.6 us
+    holder: tid 3, ran 2986.7 us in the window (source: running)
+    other:  tid 4 prio 30 ran 17766.8 us (84% of window)
+    verdict: PRIORITY_INVERSION - tid 4 (prio 30, between holder 10 and waiter 50) ran 84% of the window
+
+#37  mutex 0x2b71456040  waiter tid 2 (pid 761885)  blocked 21287.8 us  at t=2689514.2 us
+    holder: tid 3, ran 2878.3 us in the window (source: running)
+    other:  tid 4 prio 30 ran 17719.7 us (83% of window)
+    verdict: PRIORITY_INVERSION - tid 4 (prio 30, between holder 10 and waiter 50) ran 83% of the window
+
+#38  mutex 0x2b71456040  waiter tid 2 (pid 761885)  blocked 21114.9 us  at t=2763577.2 us
+    holder: tid 3, ran 2914.0 us in the window (source: running)
+    other:  tid 4 prio 30 ran 17631.7 us (84% of window)
+    verdict: PRIORITY_INVERSION - tid 4 (prio 30, between holder 10 and waiter 50) ran 84% of the window
+
+#39  mutex 0x2b71456040  waiter tid 2 (pid 761885)  blocked 21124.9 us  at t=2837558.8 us
+    holder: tid 3, ran 2942.3 us in the window (source: running)
+    other:  tid 4 prio 30 ran 17511.6 us (83% of window)
+    verdict: PRIORITY_INVERSION - tid 4 (prio 30, between holder 10 and waiter 50) ran 83% of the window
+
+#40  mutex 0x2b71456040  waiter tid 2 (pid 761885)  blocked 21090.9 us  at t=2911508.2 us
+    holder: tid 3, ran 3013.9 us in the window (source: running)
+    other:  tid 4 prio 30 ran 17476.7 us (83% of window)
+    verdict: PRIORITY_INVERSION - tid 4 (prio 30, between holder 10 and waiter 50) ran 83% of the window
+
+Summary
+-------
+contended locks : 40
+  PRIORITY_INVERSION   40
+  INVERSION_CANDIDATE  0
+  BOUNDED_BLOCKING     0
+  UNKNOWN_HOLDER       0
+mean blocked    : 21191.0 us
+max blocked     : 21317.3 us
+incomplete waits: 1

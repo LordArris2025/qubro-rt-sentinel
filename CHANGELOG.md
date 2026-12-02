@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.4 (2026-12-02)
+- New host tool `host/analyzer/trace_analyzer.py` (Python standard library only). It reads the text output of `traceprinter`, finds contended `SYNC_MUTEX_LOCK` calls, names the waiter, the lock holder and the other threads of the process that ran while the waiter was blocked, and gives a verdict (`PRIORITY_INVERSION`, `INVERSION_CANDIDATE`, `BOUNDED_BLOCKING`, `UNKNOWN_HOLDER`). Priorities are not in the trace, so they are used only when supplied with `--prio`.
+- Unit tests in `tests/test_trace_analyzer.py` (9 tests, fixtures in `tests/fixtures/`).
+- Run on the two full 3 s QEMU traces from v1.3: no PI gave 40 contended locks, all `PRIORITY_INVERSION`, mean wait 21,191.0 us, max 21,317.3 us; PI gave 42 contended locks, all `BOUNDED_BLOCKING`, mean 3,031.0 us, max 3,072.0 us. Evidence: `docs/evidence/analyzer-nopi-qemu.txt`, `docs/evidence/analyzer-pi-qemu.txt`.
+- Limits recorded in `docs/evidence/TRACE_NOTES.md`.
+
 ## v1.3 (2026-12-02)
 - Gate A (kernel trace) passed on the QNX 8.0 QEMU image: `tracelogger` records and the host `traceprinter` decodes scheduling and mutex events (`THMUTEX`, `THRUNNING`, `SYNC_MUTEX_LOCK` with the mutex address).
 - Trace of the inversion scenario: the sampler's blocked `SYNC_MUTEX_LOCK` call took about 21 ms without PI and about 3 ms with PI (first four lock/exit pairs of each trace). The excerpt shows the hog running while the lock holder waits (no PI) and the holder running first (PI).
@@ -27,5 +33,5 @@
 
 ## Planned
 - v2: resource manager `/dev/sentinel`, pulses.
-- v3: trace analyzer, AI explanation, dashboard.
+- v3: AI explanation, dashboard.
 - v4: codelab, evidence docs, demo video, submission.

@@ -86,5 +86,32 @@ These agree with the agent's own measurements in [`bench/RESULTS.md`](../../benc
 
 ## PENDING
 
-- Automatic analyzer: pair `KER_CALL`/`KER_EXIT`, attribute the caller from `THMUTEX`, find the holder from the matching `SYNC_MUTEX_UNLOCK`, name the thread that ran meanwhile, report the inversion duration.
+- DONE in v1.4 (see "Analyzer results" below): automatic analyzer: pair `KER_CALL`/`KER_EXIT`, attribute the caller from `THMUTEX`, find the holder from the matching `SYNC_MUTEX_UNLOCK`, name the thread that ran meanwhile, report the inversion duration.
 - Repeat captures (at least 3 per scenario) with mean and spread.
+
+## Analyzer results (v1.4, VERIFIED on QEMU)
+
+Tool: `host/analyzer/trace_analyzer.py`. Input: the full `traceprinter -f FILE.kev` text of the two captures above (81,847 and 90,926 lines). Commands:
+
+```
+traceprinter -f /tmp/inv_nopi.kev > /tmp/inv_nopi.txt
+python3 host/analyzer/trace_analyzer.py /tmp/inv_nopi.txt --pid 761885 --prio 2=50 --prio 3=10 --prio 4=30
+traceprinter -f /tmp/inv_pi.kev > /tmp/inv_pi.txt
+python3 host/analyzer/trace_analyzer.py /tmp/inv_pi.txt --pid 843805 --prio 2=50 --prio 3=10 --prio 4=30
+```
+
+| Scenario | Contended locks (wait >= 100 us) | Verdicts | Mean wait | Max wait | Incomplete waits |
+|---|---|---|---|---|---|
+| No PI | 40 | 40 x `PRIORITY_INVERSION` | 21,191.0 us | 21,317.3 us | 1 |
+| PI | 42 | 42 x `BOUNDED_BLOCKING` | 3,031.0 us | 3,072.0 us | 0 |
+
+Full reports: [analyzer-nopi-qemu.txt](analyzer-nopi-qemu.txt), [analyzer-pi-qemu.txt](analyzer-pi-qemu.txt). The first waits agree with the hand-computed values above (for example 21,069.8 us and 3,011.5 us).
+
+Caveats (the analyzer's claims are only as good as these):
+- One 3 s capture per scenario. The scenario was not repeated.
+- Priorities (tid 2 = 50, tid 3 = 10, tid 4 = 30) were supplied by hand from `pidin` of an earlier run. They are not in the trace. Without `--prio` the verdict is at most `INVERSION_CANDIDATE`.
+- The holder is inferred: the thread running on the CPU at the first `SYNC_MUTEX_UNLOCK` of the same mutex after the waiter blocked.
+- Thread run time is summed from `THRUNNING` slices. A `THREADY` of the running thread ends its slice, so the sums are slightly below the elapsed time (for example the holder shows 2.86 to 3.01 ms of run time for a 3 ms critical section).
+- `THMUON_MUTEX` events are ignored because their meaning was not checked.
+- Waits shorter than 100 us are not reported (`--min-us`). One no-PI wait had not finished when the capture ended and is counted as incomplete.
+- QEMU numbers are not hardware numbers.

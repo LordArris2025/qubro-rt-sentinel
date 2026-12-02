@@ -25,7 +25,7 @@ Status words: **VERIFIED** = observed on a QNX 8.0 guest and the evidence is in 
 | Priority inversion reproduced, and fixed with priority inheritance | VERIFIED (QEMU) | [bench/RESULTS.md](bench/RESULTS.md), [docs/evidence/priority-inversion-diag-qemu.txt](docs/evidence/priority-inversion-diag-qemu.txt) |
 | Kernel trace captured and decoded on the QEMU image | VERIFIED | [docs/evidence/TRACE_NOTES.md](docs/evidence/TRACE_NOTES.md) |
 | Clock tick of the guest is 1 ms | VERIFIED | [docs/evidence/tickprobe-qemu.txt](docs/evidence/tickprobe-qemu.txt) |
-| Automatic trace analyzer (names blocked thread, holder, hog) | PENDING | not implemented yet |
+| Automatic trace analyzer (`host/analyzer/trace_analyzer.py`): names the blocked thread, the lock holder and the thread that ran meanwhile | VERIFIED | [no PI](docs/evidence/analyzer-nopi-qemu.txt), [PI](docs/evidence/analyzer-pi-qemu.txt), unit tests in `tests/` |
 | Resource manager `/dev/sentinel`, pulses | PENDING | not implemented yet |
 | Dashboard, AI explanation | PENDING | not implemented yet |
 | Real hardware (Raspberry Pi 4 or x86 board) | NOT MEASURED | all numbers below are QEMU numbers |

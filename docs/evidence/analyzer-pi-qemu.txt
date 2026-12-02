@@ -1,0 +1,181 @@
+Qubro RT-Sentinel trace analysis
+================================
+
+#1  mutex 0x3bb7af7040  waiter tid 2 (pid 843805)  blocked 3011.5 us  at t=54648.0 us
+    holder: tid 3, ran 3008.6 us in the window (source: running)
+    verdict: BOUNDED_BLOCKING - no third thread of the process ran >= 10% of the blocked window
+
+#2  mutex 0x3bb7af7040  waiter tid 2 (pid 843805)  blocked 3027.9 us  at t=126695.8 us
+    holder: tid 3, ran 2861.3 us in the window (source: running)
+    verdict: BOUNDED_BLOCKING - no third thread of the process ran >= 10% of the blocked window
+
+#3  mutex 0x3bb7af7040  waiter tid 2 (pid 843805)  blocked 3023.1 us  at t=196693.0 us
+    holder: tid 3, ran 2898.8 us in the window (source: running)
+    verdict: BOUNDED_BLOCKING - no third thread of the process ran >= 10% of the blocked window
+
+#4  mutex 0x3bb7af7040  waiter tid 2 (pid 843805)  blocked 3023.8 us  at t=268747.5 us
+    holder: tid 3, ran 2940.4 us in the window (source: running)
+    verdict: BOUNDED_BLOCKING - no third thread of the process ran >= 10% of the blocked window
+
+#5  mutex 0x3bb7af7040  waiter tid 2 (pid 843805)  blocked 3033.9 us  at t=338773.4 us
+    holder: tid 3, ran 2941.0 us in the window (source: running)
+    verdict: BOUNDED_BLOCKING - no third thread of the process ran >= 10% of the blocked window
+
+#6  mutex 0x3bb7af7040  waiter tid 2 (pid 843805)  blocked 3031.7 us  at t=410701.1 us
+    holder: tid 3, ran 2938.9 us in the window (source: running)
+    verdict: BOUNDED_BLOCKING - no third thread of the process ran >= 10% of the blocked window
+
+#7  mutex 0x3bb7af7040  waiter tid 2 (pid 843805)  blocked 3072.0 us  at t=480696.2 us
+    holder: tid 3, ran 2947.3 us in the window (source: running)
+    verdict: BOUNDED_BLOCKING - no third thread of the process ran >= 10% of the blocked window
+
+#8  mutex 0x3bb7af7040  waiter tid 2 (pid 843805)  blocked 3023.5 us  at t=552697.3 us
+    holder: tid 3, ran 2862.2 us in the window (source: running)
+    verdict: BOUNDED_BLOCKING - no third thread of the process ran >= 10% of the blocked window
+
+#9  mutex 0x3bb7af7040  waiter tid 2 (pid 843805)  blocked 3021.6 us  at t=622674.4 us
+    holder: tid 3, ran 2961.1 us in the window (source: running)
+    verdict: BOUNDED_BLOCKING - no third thread of the process ran >= 10% of the blocked window
+
+#10  mutex 0x3bb7af7040  waiter tid 2 (pid 843805)  blocked 3029.3 us  at t=694695.2 us
+    holder: tid 3, ran 2943.7 us in the window (source: running)
+    verdict: BOUNDED_BLOCKING - no third thread of the process ran >= 10% of the blocked window
+
+#11  mutex 0x3bb7af7040  waiter tid 2 (pid 843805)  blocked 3030.0 us  at t=764695.0 us
+    holder: tid 3, ran 3022.4 us in the window (source: running)
+    verdict: BOUNDED_BLOCKING - no third thread of the process ran >= 10% of the blocked window
+
+#12  mutex 0x3bb7af7040  waiter tid 2 (pid 843805)  blocked 3023.3 us  at t=836693.3 us
+    holder: tid 3, ran 2904.2 us in the window (source: running)
+    verdict: BOUNDED_BLOCKING - no third thread of the process ran >= 10% of the blocked window
+
+#13  mutex 0x3bb7af7040  waiter tid 2 (pid 843805)  blocked 3031.2 us  at t=906697.2 us
+    holder: tid 3, ran 3024.6 us in the window (source: running)
+    verdict: BOUNDED_BLOCKING - no third thread of the process ran >= 10% of the blocked window
+
+#14  mutex 0x3bb7af7040  waiter tid 2 (pid 843805)  blocked 3025.9 us  at t=978736.5 us
+    holder: tid 3, ran 2940.8 us in the window (source: running)
+    verdict: BOUNDED_BLOCKING - no third thread of the process ran >= 10% of the blocked window
+
+#15  mutex 0x3bb7af7040  waiter tid 2 (pid 843805)  blocked 3022.8 us  at t=1048756.9 us
+    holder: tid 3, ran 2935.3 us in the window (source: running)
+    verdict: BOUNDED_BLOCKING - no third thread of the process ran >= 10% of the blocked window
+
+#16  mutex 0x3bb7af7040  waiter tid 2 (pid 843805)  blocked 3039.6 us  at t=1120693.0 us
+    holder: tid 3, ran 2948.8 us in the window (source: running)
+    verdict: BOUNDED_BLOCKING - no third thread of the process ran >= 10% of the blocked window
+
+#17  mutex 0x3bb7af7040  waiter tid 2 (pid 843805)  blocked 3029.4 us  at t=1190700.3 us
+    holder: tid 3, ran 3022.5 us in the window (source: running)
+    verdict: BOUNDED_BLOCKING - no third thread of the process ran >= 10% of the blocked window
+
+#18  mutex 0x3bb7af7040  waiter tid 2 (pid 843805)  blocked 3032.6 us  at t=1262682.9 us
+    holder: tid 3, ran 2876.8 us in the window (source: running)
+    verdict: BOUNDED_BLOCKING - no third thread of the process ran >= 10% of the blocked window
+
+#19  mutex 0x3bb7af7040  waiter tid 2 (pid 843805)  blocked 3036.5 us  at t=1332696.8 us
+    holder: tid 3, ran 2766.2 us in the window (source: running)
+    verdict: BOUNDED_BLOCKING - no third thread of the process ran >= 10% of the blocked window
+
+#20  mutex 0x3bb7af7040  waiter tid 2 (pid 843805)  blocked 3039.6 us  at t=1404776.9 us
+    holder: tid 3, ran 3030.9 us in the window (source: running)
+    verdict: BOUNDED_BLOCKING - no third thread of the process ran >= 10% of the blocked window
+
+#21  mutex 0x3bb7af7040  waiter tid 2 (pid 843805)  blocked 3028.6 us  at t=1474759.8 us
+    holder: tid 3, ran 2944.9 us in the window (source: running)
+    verdict: BOUNDED_BLOCKING - no third thread of the process ran >= 10% of the blocked window
+
+#22  mutex 0x3bb7af7040  waiter tid 2 (pid 843805)  blocked 3051.8 us  at t=1546696.8 us
+    holder: tid 3, ran 2867.6 us in the window (source: running)
+    verdict: BOUNDED_BLOCKING - no third thread of the process ran >= 10% of the blocked window
+
+#23  mutex 0x3bb7af7040  waiter tid 2 (pid 843805)  blocked 3020.7 us  at t=1616674.1 us
+    holder: tid 3, ran 2961.2 us in the window (source: running)
+    verdict: BOUNDED_BLOCKING - no third thread of the process ran >= 10% of the blocked window
+
+#24  mutex 0x3bb7af7040  waiter tid 2 (pid 843805)  blocked 3010.3 us  at t=1688647.6 us
+    holder: tid 3, ran 3007.5 us in the window (source: running)
+    verdict: BOUNDED_BLOCKING - no third thread of the process ran >= 10% of the blocked window
+
+#25  mutex 0x3bb7af7040  waiter tid 2 (pid 843805)  blocked 3029.6 us  at t=1758656.7 us
+    holder: tid 3, ran 2943.6 us in the window (source: running)
+    verdict: BOUNDED_BLOCKING - no third thread of the process ran >= 10% of the blocked window
+
+#26  mutex 0x3bb7af7040  waiter tid 2 (pid 843805)  blocked 3023.0 us  at t=1830734.8 us
+    holder: tid 3, ran 2850.4 us in the window (source: running)
+    verdict: BOUNDED_BLOCKING - no third thread of the process ran >= 10% of the blocked window
+
+#27  mutex 0x3bb7af7040  waiter tid 2 (pid 843805)  blocked 3023.3 us  at t=1900693.4 us
+    holder: tid 3, ran 2846.2 us in the window (source: running)
+    verdict: BOUNDED_BLOCKING - no third thread of the process ran >= 10% of the blocked window
+
+#28  mutex 0x3bb7af7040  waiter tid 2 (pid 843805)  blocked 3051.3 us  at t=1972695.8 us
+    holder: tid 3, ran 2954.8 us in the window (source: running)
+    verdict: BOUNDED_BLOCKING - no third thread of the process ran >= 10% of the blocked window
+
+#29  mutex 0x3bb7af7040  waiter tid 2 (pid 843805)  blocked 3048.4 us  at t=2042678.0 us
+    holder: tid 3, ran 2973.5 us in the window (source: running)
+    verdict: BOUNDED_BLOCKING - no third thread of the process ran >= 10% of the blocked window
+
+#30  mutex 0x3bb7af7040  waiter tid 2 (pid 843805)  blocked 3023.8 us  at t=2114670.5 us
+    holder: tid 3, ran 2891.5 us in the window (source: running)
+    verdict: BOUNDED_BLOCKING - no third thread of the process ran >= 10% of the blocked window
+
+#31  mutex 0x3bb7af7040  waiter tid 2 (pid 843805)  blocked 3053.7 us  at t=2184680.9 us
+    holder: tid 3, ran 2954.6 us in the window (source: running)
+    verdict: BOUNDED_BLOCKING - no third thread of the process ran >= 10% of the blocked window
+
+#32  mutex 0x3bb7af7040  waiter tid 2 (pid 843805)  blocked 3022.6 us  at t=2256692.3 us
+    holder: tid 3, ran 3015.4 us in the window (source: running)
+    verdict: BOUNDED_BLOCKING - no third thread of the process ran >= 10% of the blocked window
+
+#33  mutex 0x3bb7af7040  waiter tid 2 (pid 843805)  blocked 3022.9 us  at t=2326699.1 us
+    holder: tid 3, ran 2867.3 us in the window (source: running)
+    verdict: BOUNDED_BLOCKING - no third thread of the process ran >= 10% of the blocked window
+
+#34  mutex 0x3bb7af7040  waiter tid 2 (pid 843805)  blocked 3023.2 us  at t=2398696.0 us
+    holder: tid 3, ran 3015.4 us in the window (source: running)
+    verdict: BOUNDED_BLOCKING - no third thread of the process ran >= 10% of the blocked window
+
+#35  mutex 0x3bb7af7040  waiter tid 2 (pid 843805)  blocked 3029.2 us  at t=2468698.7 us
+    holder: tid 3, ran 2943.7 us in the window (source: running)
+    verdict: BOUNDED_BLOCKING - no third thread of the process ran >= 10% of the blocked window
+
+#36  mutex 0x3bb7af7040  waiter tid 2 (pid 843805)  blocked 3020.7 us  at t=2540669.0 us
+    holder: tid 3, ran 2912.6 us in the window (source: running)
+    verdict: BOUNDED_BLOCKING - no third thread of the process ran >= 10% of the blocked window
+
+#37  mutex 0x3bb7af7040  waiter tid 2 (pid 843805)  blocked 3024.9 us  at t=2610683.1 us
+    holder: tid 3, ran 3018.5 us in the window (source: running)
+    verdict: BOUNDED_BLOCKING - no third thread of the process ran >= 10% of the blocked window
+
+#38  mutex 0x3bb7af7040  waiter tid 2 (pid 843805)  blocked 3023.5 us  at t=2682732.9 us
+    holder: tid 3, ran 2892.2 us in the window (source: running)
+    verdict: BOUNDED_BLOCKING - no third thread of the process ran >= 10% of the blocked window
+
+#39  mutex 0x3bb7af7040  waiter tid 2 (pid 843805)  blocked 3063.0 us  at t=2754694.9 us
+    holder: tid 3, ran 2865.5 us in the window (source: running)
+    verdict: BOUNDED_BLOCKING - no third thread of the process ran >= 10% of the blocked window
+
+#40  mutex 0x3bb7af7040  waiter tid 2 (pid 843805)  blocked 3045.6 us  at t=2824701.8 us
+    holder: tid 3, ran 2865.0 us in the window (source: running)
+    verdict: BOUNDED_BLOCKING - no third thread of the process ran >= 10% of the blocked window
+
+#41  mutex 0x3bb7af7040  waiter tid 2 (pid 843805)  blocked 3028.9 us  at t=2896692.4 us
+    holder: tid 3, ran 2842.4 us in the window (source: running)
+    verdict: BOUNDED_BLOCKING - no third thread of the process ran >= 10% of the blocked window
+
+#42  mutex 0x3bb7af7040  waiter tid 2 (pid 843805)  blocked 3022.8 us  at t=2966697.2 us
+    holder: tid 3, ran 2832.6 us in the window (source: running)
+    verdict: BOUNDED_BLOCKING - no third thread of the process ran >= 10% of the blocked window
+
+Summary
+-------
+contended locks : 42
+  PRIORITY_INVERSION   0
+  INVERSION_CANDIDATE  0
+  BOUNDED_BLOCKING     42
+  UNKNOWN_HOLDER       0
+mean blocked    : 3031.0 us
+max blocked     : 3072.0 us
+incomplete waits: 0
