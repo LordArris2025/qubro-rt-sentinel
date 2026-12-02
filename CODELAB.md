@@ -1,0 +1,186 @@
+# Codelab: find and fix priority inversion on QNX 8.0
+
+**Goal:** by the end you will have measured scheduling jitter on a QNX 8.0 target, caused a priority inversion on purpose, fixed it with priority inheritance, and proven the cause from the kernel trace with an automatic analyzer.
+
+**Time:** about 60 minutes. **Level:** beginner to intermediate C and Linux.
+
+**Status:** every command and every expected number below comes from the author's own runs on QNX 8.0 under QEMU (2026-12-01 and 2026-12-02). A full re-run from a clean clone is PENDING and will be recorded here. Numbers are QEMU numbers; yours will differ a little.
+
+## What you need
+
+- QNX SDP 8.0 installed in `~/qnx800` (non-commercial license from QNX Everywhere) and the QNX 8.0 Quick Start QEMU image
+- A Linux x86_64 host with KVM and QEMU, and Python 3.9+. The host tools use only the standard library
+- This repository cloned locally
+- bash (the SDP environment script works in bash only)
+
+## Step 1: check the environment and build the agent (host)
+
+```bash
+source ~/qnx800/qnxsdp-env.sh
+./scripts/verify_env.sh
+cd agent && make && cd ..
+```
+
+Expected: every check line starts with `[ OK ]` and none with `[FAIL]`. The result is `agent/build/x86_64/rt_sentinel_agent`; `file` on it reports an ELF 64-bit executable with interpreter `/usr/lib/ldqnx-64.so.2` (our build: 23,968 bytes, see [docs/evidence/host-build.txt](docs/evidence/host-build.txt)).
+
+## Step 2: boot the QNX guest and give host and guest an address
+
+Host:
+
+```bash
+cd ~/qnx800/images/qemu/qemu
+mkqnximage --run
+```
+
+`mkqnximage` creates `tap0` and `br0`, but the guest gets no DHCP lease, so use static addresses. If `ip -d link show tap0` shows `master br0`, use `br0` below, otherwise `tap0`. In a second host terminal:
+
+```bash
+sudo ip link set br0 up
+sudo ip addr add 172.31.1.1/24 dev br0
+sudo iptables -I INPUT -s 172.31.1.0/24 -p tcp --dport 8000 -j ACCEPT
+```
+
+In the QEMU window (guest, root terminal):
+
+```sh
+ifconfig vtnet0 inet 172.31.1.11 netmask 255.255.255.0
+ping -c 2 172.31.1.1
+```
+
+Expected: two replies from `172.31.1.1`.
+
+## Step 3: copy the agent to the guest over HTTP
+
+SSH with default credentials was refused on this image, so use HTTP. Host:
+
+```bash
+cd agent/build/x86_64 && python3 -m http.server 8000 --bind 172.31.1.1
+```
+
+Guest:
+
+```sh
+cd /tmp
+python3 -c "import urllib.request as u; u.urlretrieve('http://172.31.1.1:8000/rt_sentinel_agent','rt_sentinel_agent')"
+chmod +x rt_sentinel_agent
+ls -l rt_sentinel_agent
+```
+
+Expected: `-rwxr-xr-x ... 23968 ... rt_sentinel_agent`.
+
+## Step 4: measure the baseline
+
+Guest:
+
+```sh
+/tmp/rt_sentinel_agent
+```
+
+Expected first line: `rt_sentinel_agent: cps=... period=2000us tick=1000us port=9090 stress=0 pi=0`. Host, in a new terminal:
+
+```bash
+python3 host/sentinel_host.py --host 172.31.1.11 --log baseline.jsonl
+```
+
+Expected: one line per 50 ms frame, tagged `OK`. In our baseline run the largest sampler response was 39.7 us and 0.08 periods per frame were missed ([bench/RESULTS.md](bench/RESULTS.md)). Stop the collector with Ctrl-C; it prints a summary. Stop the agent with Ctrl-C in the guest.
+
+## Step 5: cause a priority inversion
+
+Guest:
+
+```sh
+/tmp/rt_sentinel_agent --stress-test
+```
+
+Host:
+
+```bash
+python3 host/sentinel_host.py --host 172.31.1.11 --log inversion.jsonl
+```
+
+Expected: lines tagged `ALERT`, with `resp max` of about 21,000 us or more. In our run the sampler response was about 21 ms typical and 27.0 ms worst, with about 7.2 missed periods per frame. Also read the `diag:` lines on the guest: `hold_wall_us` for the low thread is about 22,000 to 24,000 us although its critical section needs only 3 ms of CPU ([docs/evidence/priority-inversion-diag-qemu.txt](docs/evidence/priority-inversion-diag-qemu.txt)).
+
+## Step 6: understand why
+
+Three threads, one mutex. The low thread (FIFO 10) holds it. The hog (FIFO 30) has no interest in the mutex but has higher priority than the holder, so it preempts the holder and runs for 20 ms. The sampler (FIFO 50) needs the mutex and waits, in effect, for the hog. A medium-priority thread delays a high-priority one although they share nothing. This is priority inversion. All three threads are pinned to CPU 0 so that it repeats every time. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Step 7: fix it with priority inheritance
+
+Stop the agent (check with `pidin | grep rt_sentinel` that it is gone; if it is not, use `kill -9` followed by the pid, see the note at the end). Then:
+
+```sh
+/tmp/rt_sentinel_agent --stress-test --pi
+```
+
+and run the same host command with `--log pi.jsonl`. The agent now creates the mutex with `PTHREAD_PRIO_INHERIT`; the first `diag:` line shows `requested protocol INHERIT, attr readback 0`. Expected: the sampler response max drops to about 3.1 to 3.56 ms and 0.9 periods per frame are missed. The lines still say `ALERT` because 3 ms is above the default 1000 us threshold: the sampler still waits for the 3 ms critical section itself, and only the unbounded part is gone.
+
+## Step 8: compare
+
+| Run | Sampler response, max | Missed periods per frame |
+|---|---|---|
+| Baseline | 39.7 us | 0.08 |
+| Priority inversion | about 21 ms typical, 27.0 ms worst | 7.2 |
+| Priority inheritance | 3.1 to 3.56 ms | 0.9 |
+
+These are our numbers from [bench/RESULTS.md](bench/RESULTS.md). Fill in your own three runs next to them.
+
+## Step 9: prove the cause from the kernel trace
+
+So far the agent measured itself. Now let the kernel say what happened. Guest, for the inversion case (the agent runs in the background so that the same terminal can record):
+
+```sh
+/tmp/rt_sentinel_agent --stress-test > /tmp/agent_nopi.log 2>&1 &
+pidin | grep rt_sentinel
+tracelogger -s 3 -f /tmp/inv_nopi.kev
+```
+
+The first column of the `pidin` line is the agent's pid; write it down. `tracelogger` records for 3 seconds. Stop the agent (`kill -9` followed by the pid), then repeat with `--stress-test --pi` and `-f /tmp/inv_pi.kev`, writing down that pid too. Copy the two files to the host. Guest:
+
+```sh
+cd /tmp && python3 -m http.server 8001
+```
+
+Host:
+
+```bash
+cd /tmp
+curl -O http://172.31.1.11:8001/inv_nopi.kev
+curl -O http://172.31.1.11:8001/inv_pi.kev
+traceprinter -f /tmp/inv_nopi.kev > /tmp/inv_nopi.txt
+traceprinter -f /tmp/inv_pi.kev > /tmp/inv_pi.txt
+```
+
+Our files were 1,429,635 and 1,600,607 bytes and decoded to 81,847 and 90,926 lines.
+
+## Step 10: run the analyzer
+
+The trace does not contain thread priorities, so tell the analyzer what the telemetry showed (the `threads` field of a frame in `inversion.jsonl`): sampler tid 2 = 50, low tid 3 = 10, hog tid 4 = 30. Set the two variables to the pids you wrote down in Step 9 (the values below are the ones from our captures).
+
+```bash
+NOPI_PID=761885
+PI_PID=843805
+python3 host/analyzer/trace_analyzer.py /tmp/inv_nopi.txt --pid $NOPI_PID --prio 2=50 --prio 3=10 --prio 4=30 --max-rows 3
+python3 host/analyzer/trace_analyzer.py /tmp/inv_pi.txt --pid $PI_PID --prio 2=50 --prio 3=10 --prio 4=30 --max-rows 3
+```
+
+Each report lists the blocked locks (waiter, mutex, blocked time, holder, other threads that ran meanwhile, verdict) and ends with a summary. Expected from our captures:
+
+| Trace | Contended locks | Verdicts | Mean wait | Max wait |
+|---|---|---|---|---|
+| No PI | 40 | 40 x `PRIORITY_INVERSION` | 21,191.0 us | 21,317.3 us |
+| PI | 42 | 42 x `BOUNDED_BLOCKING` | 3,031.0 us | 3,072.0 us |
+
+In the no-PI report the hog (tid 4) ran about 83 to 85 % of each blocked window while the holder (tid 3) ran about 3 ms: that is the inversion, seen from the kernel's side. In the PI report no third thread ran. Without `--prio` the first verdict becomes `INVERSION_CANDIDATE`, because the trace alone cannot prove the priorities. Our reports are in [docs/evidence/analyzer-nopi-qemu.txt](docs/evidence/analyzer-nopi-qemu.txt) and [docs/evidence/analyzer-pi-qemu.txt](docs/evidence/analyzer-pi-qemu.txt). The analyzer's own tests run without QNX: `python3 -m unittest discover -s tests`.
+
+## Troubleshooting
+
+- `qcc: command not found`: run `source ~/qnx800/qnxsdp-env.sh` in the same bash shell.
+- `bind/listen: Address already in use` when restarting the agent: the old process is still alive after `kill` (SIGTERM). Find it with `pidin | grep rt_sentinel`, end it with `kill -9` followed by the pid, then start again. Cause not investigated ([docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md)).
+- Host prints `waiting for agent`: check the guest address (`ifconfig vtnet0`), that the agent is running, and the port.
+- The host shows frames from an old collector or none: only one client at a time; stop stale collectors with `pkill -f sentinel_host.py`.
+- Warning that `SCHED_FIFO` failed: run the agent as root on the guest.
+- Port 8000 or 8001 already in use in the guest: use another port in both the server command and the `curl` address.
+
+## Where to go next
+
+Point the agent's contended mutex at a resource of your own and run the same three steps, or read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) to see how the analyzer decides its verdict.

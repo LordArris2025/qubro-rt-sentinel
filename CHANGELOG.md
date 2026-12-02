@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.5 (2026-12-02)
+- Documentation for reviewers: `LICENSE` (MIT), `JUDGES.md`, `CODELAB.md`, `PRIVACY.md`, `THIRD_PARTY.md`, and under `docs/`: `ARCHITECTURE.md`, `QNX_EVIDENCE.md`, `KNOWN_LIMITATIONS.md`, `PROTOCOL.md`. README gains a reading order, the analyzer step and an AI-assistance disclosure.
+- New `scripts/doc_check.py`: checks required files, relative links, placeholder and stale wording, private strings from `.git/sync-block-patterns` (values are never printed) and key numbers across documents.
+- New evidence `docs/evidence/host-build.txt` (`qcc` targets, ELF type and md5 of the agent binary).
+- `agent/src/rt_sentinel_agent.c`: comments only (default period 2000 us, verified-on-QEMU note, PRIO_NONE read-back note). No code change.
+- `docs/PROTOCOL.md` now lists the `tick_us` field and says `seq` counts since the agent started.
+
 ## v1.4 (2026-12-02)
 - New host tool `host/analyzer/trace_analyzer.py` (Python standard library only). It reads the text output of `traceprinter`, finds contended `SYNC_MUTEX_LOCK` calls, names the waiter, the lock holder and the other threads of the process that ran while the waiter was blocked, and gives a verdict (`PRIORITY_INVERSION`, `INVERSION_CANDIDATE`, `BOUNDED_BLOCKING`, `UNKNOWN_HOLDER`). Priorities are not in the trace, so they are used only when supplied with `--prio`.
 - Unit tests in `tests/test_trace_analyzer.py` (9 tests, fixtures in `tests/fixtures/`).

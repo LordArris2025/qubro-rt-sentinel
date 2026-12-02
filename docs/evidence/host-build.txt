@@ -1,0 +1,15 @@
+# Host build evidence (Manjaro x86_64, QNX SDP 8.0)
+$ qcc -V
+cc: targets available in ~/qnx800/host/linux/x86_64/etc/qcc:
+	12.2.0,gcc_ntox86_64_cxx
+	12.2.0,gcc_ntoaarch64le
+	12.2.0,gcc_ntox86_64_gpp
+	12.2.0,gcc_ntox86_64	(default)
+	12.2.0,gcc_ntoaarch64le_cxx
+	12.2.0,gcc_ntoaarch64le_gpp
+$ ls -l agent/build/x86_64/rt_sentinel_agent
+-rwxr-xr-x 1 lordharris lordharris 23968 Dis   2 09:24 agent/build/x86_64/rt_sentinel_agent
+$ file agent/build/x86_64/rt_sentinel_agent
+agent/build/x86_64/rt_sentinel_agent: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /usr/lib/ldqnx-64.so.2, BuildID[md5/uuid]=dc80568adb34101388696e6186287cfa, with debug_info, not stripped
+$ md5sum agent/build/x86_64/rt_sentinel_agent
+5f990abd403f7271c1316d61308194ba  agent/build/x86_64/rt_sentinel_agent

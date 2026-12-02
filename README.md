@@ -11,8 +11,17 @@ A native C agent for QNX SDP 8.0 measures real-time scheduling jitter with `Cloc
 | Target | QEMU guest, x86_64 (Quick Start image, `mkqnximage`) |
 | Toolchain | `qcc`, variant `gcc_ntox86_64` |
 | Host | Linux x86_64 with KVM, Python 3.9+ (standard library only) |
-| License | MIT (the `LICENSE` file is added when the repository is made public) |
-| Version | v1.3, see [CHANGELOG.md](CHANGELOG.md) |
+| License | MIT, see [LICENSE](LICENSE) |
+| Version | v1.5, see [CHANGELOG.md](CHANGELOG.md) |
+
+## Documents (reading order)
+
+1. [JUDGES.md](JUDGES.md): one page, rule -> evidence -> status
+2. [CODELAB.md](CODELAB.md): step-by-step tutorial, from build to kernel-trace proof
+3. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): components, threads, analyzer algorithm
+4. [docs/QNX_EVIDENCE.md](docs/QNX_EVIDENCE.md): every QNX API and tool, by file and function
+5. [bench/RESULTS.md](bench/RESULTS.md) and [docs/evidence/TRACE_NOTES.md](docs/evidence/TRACE_NOTES.md): measured numbers and how they were obtained
+6. [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md), [docs/PROTOCOL.md](docs/PROTOCOL.md), [PRIVACY.md](PRIVACY.md), [THIRD_PARTY.md](THIRD_PARTY.md)
 
 ## Status (what is verified and what is not)
 
@@ -28,6 +37,7 @@ Status words: **VERIFIED** = observed on a QNX 8.0 guest and the evidence is in 
 | Automatic trace analyzer (`host/analyzer/trace_analyzer.py`): names the blocked thread, the lock holder and the thread that ran meanwhile | VERIFIED | [no PI](docs/evidence/analyzer-nopi-qemu.txt), [PI](docs/evidence/analyzer-pi-qemu.txt), unit tests in `tests/` |
 | Resource manager `/dev/sentinel`, pulses | PENDING | not implemented yet |
 | Dashboard, AI explanation | PENDING | not implemented yet |
+| Public repository, demo video | PENDING | the repository is made public just before submission |
 | Real hardware (Raspberry Pi 4 or x86 board) | NOT MEASURED | all numbers below are QEMU numbers |
 | `make ARCH=aarch64` | NOT MEASURED | the Makefile has the variant; never built |
 
@@ -40,6 +50,8 @@ Status words: **VERIFIED** = observed on a QNX 8.0 guest and the evidence is in 
 | With priority inheritance (`--stress-test --pi`) | 3.1 to 3.56 ms | 0.9 |
 
 Kernel trace of the blocked `SYNC_MUTEX_LOCK` call (first four lock/exit pairs of each trace, cycles converted with `TRACE_CYCLES_PER_SEC`): about **21.1 to 21.3 ms without PI** and about **3.01 to 3.03 ms with PI**. Without PI the trace shows the middle-priority hog running while the low-priority lock holder waits; with PI the holder runs first. Details and the raw event lines: [docs/evidence/TRACE_NOTES.md](docs/evidence/TRACE_NOTES.md).
+
+Automatic analysis of the full 3 s traces (v1.4): without PI, 40 contended locks, all `PRIORITY_INVERSION`, mean wait 21,191.0 us, max 21,317.3 us; with PI, 42 contended locks, all `BOUNDED_BLOCKING`, mean 3,031.0 us, max 3,072.0 us. Reports: [no PI](docs/evidence/analyzer-nopi-qemu.txt), [PI](docs/evidence/analyzer-pi-qemu.txt).
 
 Caveats: one run per scenario, runs of different length, one 84.7 ms baseline outlier (probably QEMU host scheduling), baseline recorded with agent v1.1. Full list in [bench/RESULTS.md](bench/RESULTS.md). QEMU numbers are not hardware numbers.
 
@@ -111,6 +123,15 @@ traceprinter -f inv.kev > inv.txt
 
 Raw `.kev` files are not committed (`scripts/sync.sh` refuses them by design); decoded excerpts are in `docs/evidence/`.
 
+**7. Analyze the trace (host).** The trace has no thread priorities, so supply them (they are in the `threads` field of the telemetry frames: sampler tid 2 = 50, low tid 3 = 10, hog tid 4 = 30) and the agent's pid (from `pidin | grep rt_sentinel` on the guest).
+
+```bash
+python3 host/analyzer/trace_analyzer.py inv.txt --pid 761885 --prio 2=50 --prio 3=10 --prio 4=30
+python3 -m unittest discover -s tests      # analyzer tests, no QNX needed
+```
+
+The report lists each blocked mutex lock with the waiter, blocked time, holder, the other threads that ran meanwhile and a verdict. A step-by-step version with expected output is in [CODELAB.md](CODELAB.md).
+
 ## QNX APIs and tools used
 
 In [agent/src/rt_sentinel_agent.c](agent/src/rt_sentinel_agent.c): `ClockCycles()`, `ClockPeriod()`, `SYSPAGE_ENTRY(qtime)`, `SchedGet()`, `pthread_setschedparam()` (`SCHED_FIFO`), `ThreadCtl(_NTO_TCTL_RUNMASK)`, `devctl()` with `DCMD_PROC_INFO` and `DCMD_PROC_TIDSTATUS` on `/proc/self/as`, `pthread_mutexattr_setprotocol()` (`PTHREAD_PRIO_NONE` / `PTHREAD_PRIO_INHERIT`), `clock_nanosleep()`.
@@ -132,12 +153,22 @@ agent/src/rt_sentinel_agent.c   QNX target agent (C)
 agent/Makefile                  qcc build
 agent/tools/tickprobe.c         clock tick probe
 host/sentinel_host.py           Python collector (alerts, JSONL log)
+host/analyzer/trace_analyzer.py trace analyzer (traceprinter text -> report)
+tests/                          analyzer unit tests and trace fixtures
 scripts/verify_env.sh           checks qcc and QEMU/KVM
 scripts/sync.sh                 commit helper with secret scan
+scripts/doc_check.py            documentation check (links, placeholders, numbers)
 bench/RESULTS.md, bench/runs/   measured results and raw telemetry
-docs/evidence/                  traces, probes, diagnostic output
+docs/evidence/                  traces, probes, diagnostic output, analyzer reports
+docs/                           ARCHITECTURE, QNX_EVIDENCE, KNOWN_LIMITATIONS, PROTOCOL
+JUDGES.md, CODELAB.md           documents for reviewers
+PRIVACY.md, THIRD_PARTY.md, LICENSE
 CHANGELOG.md
 ```
+
+## AI assistance disclosure
+
+This project was developed with Claude (Anthropic) as a coding and documentation assistant. Builds, measurements and kernel traces were run by the author on QNX. The tool itself calls no AI model. Details in [THIRD_PARTY.md](THIRD_PARTY.md).
 
 ## License and trademarks
 

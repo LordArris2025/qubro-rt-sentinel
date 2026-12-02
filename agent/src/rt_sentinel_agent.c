@@ -3,7 +3,7 @@
  *
  * What it does
  *   1. A high-priority SCHED_FIFO "sampler" thread wakes every --period-us
- *      (default 1000 us) and measures, using ClockCycles():
+ *      (default 2000 us) and measures, using ClockCycles():
  *        - period jitter : |actual wake-to-wake time - nominal period|
  *        - response time : wake -> work done (includes any mutex blocking)
  *        - missed periods
@@ -17,8 +17,8 @@
  *
  * Build: see agent/Makefile (qcc). Run:  ./rt_sentinel_agent [--stress-test] [--pi]
  *
- * NOTE: needs root (or PROCMGR_AID_SCHEDULE) to use SCHED_FIFO. Not verified on
- *       real QNX yet - treat first run as bring-up and check stderr warnings.
+ * NOTE: needs root (or PROCMGR_AID_SCHEDULE) to use SCHED_FIFO. Verified on a
+ *       QNX 8.0 QEMU guest only (see bench/RESULTS.md); real hardware not tested.
  */
 
 #include <errno.h>
@@ -384,8 +384,8 @@ int main(int argc, char **argv) {
 
     pthread_mutexattr_t ra;
     pthread_mutexattr_init(&ra);
-    /* Explicit protocol so the demo is deterministic. Verify PRIO_NONE is
-     * accepted on your target; if not, fall back to PTHREAD_PRIO_PROTECT. */
+    /* Explicit protocol so the demo is deterministic. The PRIO_NONE read-back was
+     * checked on QNX 8.0 QEMU (docs/evidence/priority-inversion-diag-qemu.txt). */
     int rc = pthread_mutexattr_setprotocol(&ra, g_pi ? PTHREAD_PRIO_INHERIT : PTHREAD_PRIO_NONE);
     if (rc != EOK) fprintf(stderr, "warn: setprotocol: %s\n", strerror(rc));
     pthread_mutex_init(&g_res, &ra);
