@@ -1,0 +1,16 @@
+diag: requested protocol NONE, attr readback 1 (INHERIT=0 NONE=1 PROTECT=2)
+rt_sentinel_agent: cps=2999650974 period=2000us tick=1000us port=9090 stress=1 pi=0
+diag: hog: ran_wall_us=20000 interruptions=0 max_gap_us=0
+diag: low: prio_in_lock=10 policy=1 hold_wall_us=22259 interruptions=1 max_gap_us=20283
+diag: hog: ran_wall_us=20000 interruptions=0 max_gap_us=0
+diag: low: prio_in_lock=10 policy=1 hold_wall_us=23367 interruptions=0 max_gap_us=0
+diag: hog: ran_wall_us=20000 interruptions=1 max_gap_us=102
+diag: low: prio_in_lock=10 policy=1 hold_wall_us=23830 interruptions=0 max_gap_us=0
+diag: hog: ran_wall_us=20000 interruptions=0 max_gap_us=0
+diag: low: prio_in_lock=10 policy=1 hold_wall_us=23806 interruptions=0 max_gap_us=0
+diag: hog: ran_wall_us=20000 interruptions=2 max_gap_us=162
+diag: low: prio_in_lock=10 policy=1 hold_wall_us=23951 interruptions=1 max_gap_us=146
+diag: hog: ran_wall_us=20000 interruptions=3 max_gap_us=124
+diag: low: prio_in_lock=10 policy=1 hold_wall_us=24097 interruptions=1 max_gap_us=121
+client connected
+client disconnected

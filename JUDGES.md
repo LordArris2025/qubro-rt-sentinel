@@ -15,15 +15,21 @@ Status words: **VERIFIED** = observed on a QNX 8.0 guest (or checked in this rep
 
 RT-Sentinel is a developer tool for finding priority inversion on QNX 8.0. A native C agent measures scheduling jitter and response time with `ClockCycles()` and streams JSON frames to a Python host tool. A stress mode reproduces priority inversion on purpose, and `--pi` fixes it with `PTHREAD_PRIO_INHERIT`. A host analyzer then reads the QNX kernel trace (`tracelogger` + `traceprinter`), finds each blocked mutex lock, names the lock holder and the thread that ran meanwhile, and gives a verdict. No AI is used in the tool today (see the criteria table).
 
-## What was measured (VERIFIED, QEMU, one capture per scenario)
+## What was measured (VERIFIED, QEMU)
 
-| Scenario | Agent: sampler response, max | Kernel trace + analyzer: blocked lock, mean / max |
+Three runs per scenario (2026-12-03, agent v1.2, mean of the runs with min to max):
+
+| Scenario | Agent: sampler response, max | Kernel trace + analyzer: contended locks per 3 s, mean wait |
 |---|---|---|
-| Baseline | 39.7 us | not traced |
-| Priority inversion (`--stress-test`) | 27.0 ms worst | 40 locks, all `PRIORITY_INVERSION`; 21,191.0 us / 21,317.3 us |
-| Priority inheritance (`--stress-test --pi`) | 3.1 to 3.56 ms | 42 locks, all `BOUNDED_BLOCKING`; 3,031.0 us / 3,072.0 us |
+| Baseline | 12.3 us (8.6 to 19.4) | not traced |
+| Priority inversion (`--stress-test`) | 25,034.9 us (22,357.6 to 30,346.0) | 40 to 41, all `PRIORITY_INVERSION`; 21,860.2 us |
+| Priority inheritance (`--stress-test --pi`) | 3,124.8 us (3,064.9 to 3,227.8) | 42 to 43, all `BOUNDED_BLOCKING`; 3,027.6 us |
 
-Sources: [bench/RESULTS.md](bench/RESULTS.md), [docs/evidence/TRACE_NOTES.md](docs/evidence/TRACE_NOTES.md), [docs/evidence/analyzer-nopi-qemu.txt](docs/evidence/analyzer-nopi-qemu.txt), [docs/evidence/analyzer-pi-qemu.txt](docs/evidence/analyzer-pi-qemu.txt). Not yet repeated; see [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md).
+With priority inheritance the telemetry shows the lock holder (thread 3) raised from priority 10 to 50 in all three runs; without it the holder stays at 10.
+
+First measurements (2026-12-01, one run each, different method): baseline 39.7 us; inversion about 21 ms typical and 27.0 ms worst; PI 3.1 to 3.56 ms. First trace: 40 locks with a mean wait of 21,191.0 us (max 21,317.3 us) without PI, 42 locks with a mean of 3,031.0 us (max 3,072.0 us) with PI.
+
+Sources: [bench/RESULTS.md](bench/RESULTS.md), [docs/evidence/TRACE_NOTES.md](docs/evidence/TRACE_NOTES.md), [docs/evidence/analyzer-nopi-qemu.txt](docs/evidence/analyzer-nopi-qemu.txt), [docs/evidence/analyzer-pi-qemu.txt](docs/evidence/analyzer-pi-qemu.txt). Method and raw data of the repeated runs: [bench/REPEATS.md](bench/REPEATS.md). Limits: [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md).
 
 ## Submission requirements and where the evidence is
 

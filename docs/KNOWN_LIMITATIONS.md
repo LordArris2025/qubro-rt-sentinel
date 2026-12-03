@@ -5,8 +5,11 @@ Kept honest on purpose. Update this file in the same commit as the change it des
 | Area | Limitation | Status |
 |---|---|---|
 | Platform | All numbers come from one QNX 8.0 Quick Start image under QEMU/KVM. They are not hardware numbers; absolute values depend on the host | By design; hardware NOT MEASURED |
-| Repeatability | One run per scenario in [../bench/RESULTS.md](../bench/RESULTS.md); one 3 s trace per scenario. No confidence intervals | PENDING (repeat at least 3 times) |
-| Baseline | Recorded with agent v1.1 (sampler code unchanged in v1.2, not re-recorded); one 84.7 ms outlier, probably QEMU host scheduling | PENDING (re-record) |
+| Repeatability | The first measurements ([../bench/RESULTS.md](../bench/RESULTS.md)) are one run per scenario. The repeated runs ([../bench/REPEATS.md](../bench/REPEATS.md)) are 3 per scenario on one host on one day: enough to show spread, too few for confidence intervals | Open |
+| Baseline | The first baseline (39.7 us, agent v1.1, collector on the host over TCP) and the repeated baseline (12.3 us, agent v1.2, collector on the guest) differ; the methods differ, so both are reported. The first baseline had one 84.7 ms outlier, probably QEMU host scheduling | Open |
+| Unexplained spike | One inversion run reported a sampler response of 30,346.0 us, but the longest blocked lock in the trace of that run was 21,384.5 us. Telemetry (5 s) and trace (3 s) were recorded one after the other, not at the same time. Cause not investigated | Open |
+| Trace size | The traces of 2026-12-03 are 2.6 to 2.8 MB, about twice the size of those of 2026-12-01 (1.4 to 1.6 MB). Cause not investigated; the analyzer handled both without change | Open |
+| Collector load | The telemetry collector in the repeated runs is a Python process on the guest and uses some CPU; the stress threads are pinned to CPU 0, the collector is not | By design |
 | Clock tick | The guest tick is 1 ms ([evidence/tickprobe-qemu.txt](evidence/tickprobe-qemu.txt)); timing below about 1 ms is quantised, so the default period is 2 ms | By design on this image |
 | Priority inheritance | With `--pi` the response is about 3 ms, not baseline: the sampler still waits for the 3 ms critical section. PI removes the unbounded part only, so the host tool still alerts at its 1000 us threshold | By design |
 | Analyzer: priorities | Priorities are not in the trace; the analyzer uses only what `--prio` supplies. Without it the best verdict is `INVERSION_CANDIDATE` | By design |

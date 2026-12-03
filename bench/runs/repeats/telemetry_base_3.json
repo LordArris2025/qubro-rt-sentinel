@@ -1,0 +1,1 @@
+{"frames": 100, "pid": 962601, "stress": false, "pi": false, "resp_max_us": 8.97, "resp_frame_max_mean_us": 0.20860000000000004, "jitter_max_us": 6038.2, "missed_total": 6, "missed_per_frame": 0.06, "periods": 2495, "prio_range": {"1": [40, 40], "2": [50, 50]}}

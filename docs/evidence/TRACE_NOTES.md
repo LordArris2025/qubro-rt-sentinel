@@ -64,7 +64,7 @@ Total time inside the lock call: 21,069.8 us. The holder, with priority 10, only
 2. tid 3 runs straight away, with no hog in between, for 3,006.5 us, then calls `SYNC_MUTEX_UNLOCK`.
 3. `SYNC_MUTEX_LOCK` returns 2.9 us after the unlock. The hog runs only after the sampler goes to `THNANOSLEEP`.
 
-Total time inside the lock call: 3,011.5 us. This is consistent with priority inheritance. The trace does not show the priority value, so the boost itself is not directly observed.
+Total time inside the lock call: 3,011.5 us. This is consistent with priority inheritance. The trace does not show the priority value; the boost is observed separately in the telemetry of the repeated runs (thread 3 reports priority 10 to 50 with PI and 10 to 10 without, see [../../bench/REPEATS.md](../../bench/REPEATS.md)).
 
 Blocked time of `SYNC_MUTEX_LOCK` (`KER_EXIT` time minus `KER_CALL` time, converted with `TRACE_CYCLES_PER_SEC`), first four lock/exit pairs in each full trace:
 
@@ -87,7 +87,7 @@ These agree with the agent's own measurements in [`bench/RESULTS.md`](../../benc
 ## PENDING
 
 - DONE in v1.4 (see "Analyzer results" below): automatic analyzer: pair `KER_CALL`/`KER_EXIT`, attribute the caller from `THMUTEX`, find the holder from the matching `SYNC_MUTEX_UNLOCK`, name the thread that ran meanwhile, report the inversion duration.
-- Repeat captures (at least 3 per scenario) with mean and spread.
+- DONE in v1.6: repeated captures (3 per scenario) with mean and spread, see [../../bench/REPEATS.md](../../bench/REPEATS.md).
 
 ## Analyzer results (v1.4, VERIFIED on QEMU)
 
@@ -115,3 +115,7 @@ Caveats (the analyzer's claims are only as good as these):
 - `THMUON_MUTEX` events are ignored because their meaning was not checked.
 - Waits shorter than 100 us are not reported (`--min-us`). One no-PI wait had not finished when the capture ended and is counted as incomplete.
 - QEMU numbers are not hardware numbers.
+
+## Repeated captures (v1.6, VERIFIED on QEMU)
+
+Three captures per traced scenario on 2026-12-03, each analyzed with the pid and the base priorities taken from the telemetry of the same run: no PI gave 40, 41 and 40 contended locks (all `PRIORITY_INVERSION`, mean waits 22,187.1 / 21,210.2 / 22,183.3 us); PI gave 43, 42 and 42 (all `BOUNDED_BLOCKING`, mean waits 3,030.5 / 3,026.2 / 3,026.0 us). The full tables, method and caveats are in [../../bench/REPEATS.md](../../bench/REPEATS.md). The raw traces of these runs were 2.6 to 2.8 MB, about twice the size of the first captures; the cause was not investigated.

@@ -31,11 +31,13 @@ Top-5 response maxima: inversion 27004.9, 25049.5, 24490.2, 23182.5, 22683.3 us;
 
 ## Caveats (read these)
 - Baseline had one 84.7 ms jitter outlier. It is most likely the QEMU guest being descheduled by the host, not QNX. Baseline p50 jitter was 166 us.
-- The baseline was recorded with agent v1.1; the sampler code path is unchanged in v1.2, but it has not been re-recorded.
-- One run per scenario. No confidence intervals yet.
+- The baseline above was recorded with agent v1.1. It was re-recorded with agent v1.2 in the repeated runs ([REPEATS.md](REPEATS.md)); the result is lower (12.3 us mean of three runs) and the method differs (collector on the guest, not over TCP), so both are kept.
+- One run per scenario in the table above. Three repeated runs per scenario are in [REPEATS.md](REPEATS.md); that is still too few for confidence intervals.
 - The guest clock tick is 1 ms (`docs/evidence/tickprobe-qemu.txt`), so timing below ~1 ms is quantised on this image.
 - Earlier runs from the same day (named `stress`, `pi`, `v12_stress`, `v12_on_c0`) used an older scenario or a stale binary and are intentionally excluded.
 
 ## Not yet measured
 - Real hardware (Raspberry Pi 4 / x86 board).
-- Kernel trace correlation (tracelogger).
+
+## Kernel trace and repeated runs
+Kernel traces of the inversion and PI scenarios are analyzed in [../docs/evidence/TRACE_NOTES.md](../docs/evidence/TRACE_NOTES.md). Three repeated runs per scenario, with spread, are in [REPEATS.md](REPEATS.md).

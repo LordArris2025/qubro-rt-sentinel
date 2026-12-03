@@ -34,7 +34,7 @@ Two independent views of the same event:
 | Host collector | [host/sentinel_host.py](../host/sentinel_host.py) | Python 3.9+ | Reads frames, prints alerts, writes JSONL |
 | Trace analyzer | [host/analyzer/trace_analyzer.py](../host/analyzer/trace_analyzer.py) | Python 3.9+ | Finds contended mutex locks in `traceprinter` text |
 | Tests | [tests/test_trace_analyzer.py](../tests/test_trace_analyzer.py) | Python `unittest` | Analyzer acceptance tests on trace excerpts |
-| Helpers | [scripts/](../scripts) | bash, Python | Environment check, commit guard, documentation check |
+| Helpers | [scripts/](../scripts) | bash, Python | Environment check, commit guard, documentation check, repeated-run capture on the guest (`guest_capture.sh`) and its analysis on the host (`analyze_repeats.py`) |
 
 ## Agent threads
 
@@ -52,7 +52,7 @@ The tid-to-priority mapping is visible in the `threads` field of the telemetry f
 1. The low thread (FIFO 10) locks `g_res` and posts a semaphore.
 2. The hog (FIFO 30) is released and starts burning CPU. It preempts the low thread.
 3. The sampler (FIFO 50) wakes and needs `g_res`. Without priority inheritance it blocks until the low thread, which cannot run while the hog runs, finishes its 3 ms of work. Observed: about 21 ms.
-4. With `--pi` the mutex uses `PTHREAD_PRIO_INHERIT`: the holder inherits priority 50, finishes its 3 ms critical section first, and the hog runs only afterwards. Observed: about 3 ms. The trace carries no priority values, so the boost itself is not directly observed; what is observed is the holder running first.
+4. With `--pi` the mutex uses `PTHREAD_PRIO_INHERIT`: the holder inherits priority 50, finishes its 3 ms critical section first, and the hog runs only afterwards. Observed: about 3 ms. The trace carries no priority values; the boost is observed in the telemetry instead: with PI the holder (tid 3) reports priority 10 to 50 over a run, without PI it stays at 10 ([../bench/REPEATS.md](../bench/REPEATS.md)).
 
 Measured results are in [../bench/RESULTS.md](../bench/RESULTS.md) and [evidence/TRACE_NOTES.md](evidence/TRACE_NOTES.md).
 

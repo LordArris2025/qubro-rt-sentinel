@@ -13,7 +13,7 @@ Every QNX-specific API and tool used by the project, where it is, and what shows
 | `pthread_setschedparam()` with `SCHED_FIFO` | `set_rt` | Real-time priorities 50 / 40 / 30 / 10 | VERIFIED | `threads` field of the frames lists `FIFO` with prio 40, 50, 10, 30 |
 | `ThreadCtl(_NTO_TCTL_RUNMASK, ...)` | `pin_cpu0` | Pin stress threads and sampler to CPU 0 so the inversion repeats | VERIFIED | all agent events in the traces are on `CPU:00` ([evidence/trace-excerpt-nopi-qemu.txt](evidence/trace-excerpt-nopi-qemu.txt)) |
 | `devctl()` with `DCMD_PROC_INFO` on `/proc/self/as` | `build_frame` | Process id, thread count, user and system time from `procnto` | VERIFIED | field `proc` in the frames |
-| `devctl()` with `DCMD_PROC_TIDSTATUS` on `/proc/self/as` | `build_frame` | Per-thread priority, policy and state | VERIFIED | field `threads` in the frames |
+| `devctl()` with `DCMD_PROC_TIDSTATUS` on `/proc/self/as` | `build_frame` | Per-thread priority, policy and state | VERIFIED | field `threads` in the frames; with PI thread 3 reports priority 10 to 50 ([../bench/REPEATS.md](../bench/REPEATS.md)) |
 | `pthread_mutexattr_setprotocol()` (`PTHREAD_PRIO_NONE` / `PTHREAD_PRIO_INHERIT`) and `pthread_mutexattr_getprotocol()` | `main` | Create the inversion, then fix it with priority inheritance (`--pi`); read-back proves the protocol | VERIFIED | `attr readback 1` (NONE) and `attr readback 0` (INHERIT) in [evidence/priority-inversion-diag-qemu.txt](evidence/priority-inversion-diag-qemu.txt) |
 | `pthread_mutex_lock()` / `pthread_mutex_unlock()` on `g_res` | `sampler_thread`, `low_thread` | The contended lock; appears as `SYNC_MUTEX_LOCK` / `SYNC_MUTEX_UNLOCK` kernel calls | VERIFIED | [evidence/trace-excerpt-nopi-qemu.txt](evidence/trace-excerpt-nopi-qemu.txt), [evidence/trace-excerpt-pi-qemu.txt](evidence/trace-excerpt-pi-qemu.txt) |
 | `clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME)` | `sampler_thread`, `main` | Drift-free periodic wake-ups | VERIFIED | `n` and `missed` fields in the frames; [evidence/tickprobe-qemu.txt](evidence/tickprobe-qemu.txt) |
@@ -27,7 +27,7 @@ Every QNX-specific API and tool used by the project, where it is, and what shows
 | `mkqnximage --run` | host | Build and boot the QNX 8.0 QEMU image | VERIFIED | [../README.md](../README.md) "Build and run" |
 | `tracelogger -s 3 -f FILE.kev` | guest | Record kernel events for 3 seconds | VERIFIED | [evidence/TRACE_NOTES.md](evidence/TRACE_NOTES.md) |
 | `traceprinter -f FILE.kev` | host (SDP) | Decode the trace to text | VERIFIED | [evidence/TRACE_NOTES.md](evidence/TRACE_NOTES.md), trace excerpts |
-| `pidin` | guest | Process and thread states, used to find the agent pid | VERIFIED | [evidence/TRACE_NOTES.md](evidence/TRACE_NOTES.md) (thread roles) |
+| `pidin` | guest | Process and thread states, used to find the agent pid | VERIFIED | [evidence/guest-qemu.txt](evidence/guest-qemu.txt) (base priorities 40, 50, 10, 30 of the four threads) |
 
 ## QNX kernel events used by the analyzer
 
@@ -39,5 +39,4 @@ Every QNX-specific API and tool used by the project, where it is, and what shows
 |---|---|
 | Resource manager (`iofunc`, `dispatch`, `resmgr_attach`) exposing `/dev/sentinel` | PENDING |
 | `MsgSendPulse` / channels for non-blocking signalling | PENDING |
-| `uname -a` and `pidin` output of the guest stored as evidence files | PENDING |
 | Real hardware (Raspberry Pi 4 or x86 board), `make ARCH=aarch64` | NOT MEASURED |

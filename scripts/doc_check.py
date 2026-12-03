@@ -27,7 +27,7 @@ REQUIRED = [
     "README.md", "LICENSE", "JUDGES.md", "CODELAB.md", "CHANGELOG.md", "PRIVACY.md",
     "THIRD_PARTY.md", "docs/ARCHITECTURE.md", "docs/QNX_EVIDENCE.md",
     "docs/KNOWN_LIMITATIONS.md", "docs/PROTOCOL.md", "docs/evidence/TRACE_NOTES.md",
-    "bench/RESULTS.md", "agent/src/rt_sentinel_agent.c", "host/analyzer/trace_analyzer.py",
+    "bench/RESULTS.md", "bench/REPEATS.md", "docs/evidence/guest-qemu.txt", "agent/src/rt_sentinel_agent.c", "host/analyzer/trace_analyzer.py",
     "tests/test_trace_analyzer.py",
 ]
 PLACEHOLDER_RE = re.compile(
@@ -39,11 +39,16 @@ STALE_PHRASES = [
 ]
 # file -> strings that must appear in it (one source of truth: the evidence files)
 CANON = {
-    "README.md": ["39.7 us", "27.0 ms", "3.56 ms", "21,191.0 us", "3,031.0 us"],
-    "JUDGES.md": ["39.7 us", "27.0 ms", "21,191.0 us", "3,031.0 us", "21,317.3 us", "3,072.0 us"],
-    "CODELAB.md": ["39.7 us", "27.0 ms", "21,191.0 us", "3,031.0 us", "21,317.3 us", "3,072.0 us"],
+    "README.md": ["39.7 us", "27.0 ms", "3.56 ms", "21,191.0 us", "3,031.0 us",
+                  "12.3 us", "25,034.9 us", "3,124.8 us", "21,860.2 us", "3,027.6 us"],
+    "JUDGES.md": ["39.7 us", "27.0 ms", "21,191.0 us", "3,031.0 us",
+                  "12.3 us", "25,034.9 us", "3,124.8 us", "21,860.2 us", "3,027.6 us"],
+    "CODELAB.md": ["39.7 us", "27.0 ms", "21,191.0 us", "3,031.0 us",
+                   "12.3 us", "25,034.9 us", "3,124.8 us", "21,860.2 us", "3,027.6 us"],
     "docs/evidence/TRACE_NOTES.md": ["21,191.0 us", "3,031.0 us", "21,317.3 us", "3,072.0 us"],
     "bench/RESULTS.md": ["39.7", "27 005", "0.08", "7.2"],
+    "bench/REPEATS.md": ["12.3 (min 8.6", "25034.9 (min 22357.6", "3124.8 (min 3064.9",
+                         "21860.2 (min 21210.2", "3027.6 (min 3026.0"],
 }
 LINK_RE = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
 

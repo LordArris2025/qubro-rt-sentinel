@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.6 (2026-12-03)
+- Repeated runs: 3 per scenario (baseline, inversion, PI), each with 5 s of telemetry and a 3 s kernel trace analyzed automatically. New `scripts/guest_capture.sh` (guest) and `scripts/analyze_repeats.py` (host); results in `bench/REPEATS.md`, raw data in `bench/runs/repeats/`.
+- Findings: with PI the lock holder (thread 3) is reported at priority 10 to 50 in all three runs, and at 10 in the inversion runs, so the priority boost is observed. Inversion: 40 to 41 blocked locks per trace, all `PRIORITY_INVERSION`, mean wait 21,860.2 us. PI: 42 to 43, all `BOUNDED_BLOCKING`, mean 3,027.6 us.
+- Differences from the first measurements are reported, not hidden: repeated baseline 12.3 us (first: 39.7 us, different method); one inversion run reached 30,346.0 us, not explained by its trace.
+- New evidence `docs/evidence/guest-qemu.txt` (`uname -a`, `pidin` of the agent on the guest). Stale statements in `bench/RESULTS.md`, `docs/evidence/TRACE_NOTES.md`, `docs/KNOWN_LIMITATIONS.md`, `docs/QNX_EVIDENCE.md`, `docs/ARCHITECTURE.md` and `JUDGES.md` updated. `scripts/doc_check.py` checks the new numbers.
+
 ## v1.5 (2026-12-02)
 - Documentation for reviewers: `LICENSE` (MIT), `JUDGES.md`, `CODELAB.md`, `PRIVACY.md`, `THIRD_PARTY.md`, and under `docs/`: `ARCHITECTURE.md`, `QNX_EVIDENCE.md`, `KNOWN_LIMITATIONS.md`, `PROTOCOL.md`. README gains a reading order, the analyzer step and an AI-assistance disclosure.
 - New `scripts/doc_check.py`: checks required files, relative links, placeholder and stale wording, private strings from `.git/sync-block-patterns` (values are never printed) and key numbers across documents.

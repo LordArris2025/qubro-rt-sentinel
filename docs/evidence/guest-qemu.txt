@@ -1,0 +1,12 @@
+$ uname -a
+QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+$ pidin | grep rt_sentinel_agent   (nopi_1)
+  995369   1 tmp/rt_sentinel_agent         40f NANOSLEEP                                  
+  995369   2 tmp/rt_sentinel_agent         50f NANOSLEEP                                  
+  995369   3 tmp/rt_sentinel_agent         10f NANOSLEEP                                  
+  995369   4 tmp/rt_sentinel_agent         30f SEM            499be6209c                  
+$ pidin | grep rt_sentinel_agent   (pi_1)
+ 1134633   1 tmp/rt_sentinel_agent         40f NANOSLEEP                                  
+ 1134633   2 tmp/rt_sentinel_agent         50f NANOSLEEP                                  
+ 1134633   3 tmp/rt_sentinel_agent         10f NANOSLEEP                                  
+ 1134633   4 tmp/rt_sentinel_agent         30f SEM            32636e609c                  

@@ -12,7 +12,7 @@ A native C agent for QNX SDP 8.0 measures real-time scheduling jitter with `Cloc
 | Toolchain | `qcc`, variant `gcc_ntox86_64` |
 | Host | Linux x86_64 with KVM, Python 3.9+ (standard library only) |
 | License | MIT, see [LICENSE](LICENSE) |
-| Version | v1.5, see [CHANGELOG.md](CHANGELOG.md) |
+| Version | v1.6, see [CHANGELOG.md](CHANGELOG.md) |
 
 ## Documents (reading order)
 
@@ -37,11 +37,15 @@ Status words: **VERIFIED** = observed on a QNX 8.0 guest and the evidence is in 
 | Automatic trace analyzer (`host/analyzer/trace_analyzer.py`): names the blocked thread, the lock holder and the thread that ran meanwhile | VERIFIED | [no PI](docs/evidence/analyzer-nopi-qemu.txt), [PI](docs/evidence/analyzer-pi-qemu.txt), unit tests in `tests/` |
 | Resource manager `/dev/sentinel`, pulses | PENDING | not implemented yet |
 | Dashboard, AI explanation | PENDING | not implemented yet |
+| Repeated runs (3 per scenario) with spread | VERIFIED (QEMU) | [bench/REPEATS.md](bench/REPEATS.md), raw data in `bench/runs/repeats/` |
+| Priority boost with PI observed | VERIFIED (QEMU) | thread 3 reports priority 10 to 50 with PI and 10 to 10 without ([bench/REPEATS.md](bench/REPEATS.md)); base priorities in [docs/evidence/guest-qemu.txt](docs/evidence/guest-qemu.txt) |
 | Public repository, demo video | PENDING | the repository is made public just before submission |
 | Real hardware (Raspberry Pi 4 or x86 board) | NOT MEASURED | all numbers below are QEMU numbers |
 | `make ARCH=aarch64` | NOT MEASURED | the Makefile has the variant; never built |
 
-## Results (QNX 8.0 on QEMU, 2026-12-01)
+## Results (QNX 8.0 on QEMU)
+
+First measurements, 2026-12-01, one run per scenario:
 
 | Scenario | Sampler response, max | Missed periods per frame |
 |---|---|---|
@@ -51,9 +55,19 @@ Status words: **VERIFIED** = observed on a QNX 8.0 guest and the evidence is in 
 
 Kernel trace of the blocked `SYNC_MUTEX_LOCK` call (first four lock/exit pairs of each trace, cycles converted with `TRACE_CYCLES_PER_SEC`): about **21.1 to 21.3 ms without PI** and about **3.01 to 3.03 ms with PI**. Without PI the trace shows the middle-priority hog running while the low-priority lock holder waits; with PI the holder runs first. Details and the raw event lines: [docs/evidence/TRACE_NOTES.md](docs/evidence/TRACE_NOTES.md).
 
-Automatic analysis of the full 3 s traces (v1.4): without PI, 40 contended locks, all `PRIORITY_INVERSION`, mean wait 21,191.0 us, max 21,317.3 us; with PI, 42 contended locks, all `BOUNDED_BLOCKING`, mean 3,031.0 us, max 3,072.0 us. Reports: [no PI](docs/evidence/analyzer-nopi-qemu.txt), [PI](docs/evidence/analyzer-pi-qemu.txt).
+**Repeated runs, 2026-12-03** (3 runs per scenario, agent v1.2, collector on the guest, mean of the runs with min to max; method and raw data in [bench/REPEATS.md](bench/REPEATS.md)):
 
-Caveats: one run per scenario, runs of different length, one 84.7 ms baseline outlier (probably QEMU host scheduling), baseline recorded with agent v1.1. Full list in [bench/RESULTS.md](bench/RESULTS.md). QEMU numbers are not hardware numbers.
+| Scenario | Sampler response, max | Contended locks per 3 s trace | Mean wait of a blocked lock |
+|---|---|---|---|
+| Baseline | 12.3 us (8.6 to 19.4) | not traced | not traced |
+| Priority inversion (`--stress-test`) | 25,034.9 us (22,357.6 to 30,346.0) | 40 to 41, all `PRIORITY_INVERSION` | 21,860.2 us |
+| With priority inheritance (`--stress-test --pi`) | 3,124.8 us (3,064.9 to 3,227.8) | 42 to 43, all `BOUNDED_BLOCKING` | 3,027.6 us |
+
+In the telemetry of all three PI runs the lock holder (thread 3) reports priority 10 to 50, so the inherited priority is observed; in the inversion runs it stays at 10. The repeated baseline is lower than the first one (12.3 us against 39.7 us) because the method differs (agent v1.2 and a collector on the guest, not TCP to the host); one inversion run reached 30,346.0 us, which its trace does not explain (longest blocked lock 21,384.5 us).
+
+Automatic analysis of the full 3 s traces of the first capture (v1.4): without PI, 40 contended locks, all `PRIORITY_INVERSION`, mean wait 21,191.0 us, max 21,317.3 us; with PI, 42 contended locks, all `BOUNDED_BLOCKING`, mean 3,031.0 us, max 3,072.0 us. Reports: [no PI](docs/evidence/analyzer-nopi-qemu.txt), [PI](docs/evidence/analyzer-pi-qemu.txt).
+
+Caveats for the first measurements: one run per scenario, runs of different length, one 84.7 ms baseline outlier (probably QEMU host scheduling), baseline recorded with agent v1.1. Three repeated runs show spread but are too few for confidence intervals. Full list in [bench/RESULTS.md](bench/RESULTS.md). QEMU numbers are not hardware numbers.
 
 ## Build and run (the path that was tested)
 
@@ -132,6 +146,17 @@ python3 -m unittest discover -s tests      # analyzer tests, no QNX needed
 
 The report lists each blocked mutex lock with the waiter, blocked time, holder, the other threads that ran meanwhile and a verdict. A step-by-step version with expected output is in [CODELAB.md](CODELAB.md).
 
+**8. Repeat the scenarios (guest, then host).** Copy `scripts/guest_capture.sh` to the guest the same way as the agent, then:
+
+```bash
+# guest: 3 runs of baseline, inversion and PI, with telemetry and kernel trace (about 2 minutes)
+sh /tmp/guest_capture.sh 3
+cd /tmp/cap && python3 -m http.server 8001
+# host
+source ~/qnx800/qnxsdp-env.sh
+python3 scripts/analyze_repeats.py --fetch http://172.31.1.11:8001 --dir /tmp/cap --out bench/REPEATS.md
+```
+
 ## QNX APIs and tools used
 
 In [agent/src/rt_sentinel_agent.c](agent/src/rt_sentinel_agent.c): `ClockCycles()`, `ClockPeriod()`, `SYSPAGE_ENTRY(qtime)`, `SchedGet()`, `pthread_setschedparam()` (`SCHED_FIFO`), `ThreadCtl(_NTO_TCTL_RUNMASK)`, `devctl()` with `DCMD_PROC_INFO` and `DCMD_PROC_TIDSTATUS` on `/proc/self/as`, `pthread_mutexattr_setprotocol()` (`PTHREAD_PRIO_NONE` / `PTHREAD_PRIO_INHERIT`), `clock_nanosleep()`.
@@ -158,7 +183,10 @@ tests/                          analyzer unit tests and trace fixtures
 scripts/verify_env.sh           checks qcc and QEMU/KVM
 scripts/sync.sh                 commit helper with secret scan
 scripts/doc_check.py            documentation check (links, placeholders, numbers)
+scripts/guest_capture.sh        guest: repeated runs with telemetry and kernel trace
+scripts/analyze_repeats.py      host: decode, analyze, summarize the repeated runs
 bench/RESULTS.md, bench/runs/   measured results and raw telemetry
+bench/REPEATS.md                repeated runs (generated), raw data in bench/runs/repeats/
 docs/evidence/                  traces, probes, diagnostic output, analyzer reports
 docs/                           ARCHITECTURE, QNX_EVIDENCE, KNOWN_LIMITATIONS, PROTOCOL
 JUDGES.md, CODELAB.md           documents for reviewers

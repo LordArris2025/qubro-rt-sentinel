@@ -1,0 +1,3 @@
+diag: requested protocol NONE, attr readback 1 (INHERIT=0 NONE=1 PROTECT=2)
+rt_sentinel_agent: cps=2999650974 period=2000us tick=1000us port=9090 stress=0 pi=0
+client connected

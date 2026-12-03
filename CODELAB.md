@@ -163,7 +163,7 @@ python3 host/analyzer/trace_analyzer.py /tmp/inv_nopi.txt --pid $NOPI_PID --prio
 python3 host/analyzer/trace_analyzer.py /tmp/inv_pi.txt --pid $PI_PID --prio 2=50 --prio 3=10 --prio 4=30 --max-rows 3
 ```
 
-Each report lists the blocked locks (waiter, mutex, blocked time, holder, other threads that ran meanwhile, verdict) and ends with a summary. Expected from our captures:
+Each report lists the blocked locks (waiter, mutex, blocked time, holder, other threads that ran meanwhile, verdict) and ends with a summary. Expected from our first captures (2026-12-01):
 
 | Trace | Contended locks | Verdicts | Mean wait | Max wait |
 |---|---|---|---|---|
@@ -171,6 +171,34 @@ Each report lists the blocked locks (waiter, mutex, blocked time, holder, other 
 | PI | 42 | 42 x `BOUNDED_BLOCKING` | 3,031.0 us | 3,072.0 us |
 
 In the no-PI report the hog (tid 4) ran about 83 to 85 % of each blocked window while the holder (tid 3) ran about 3 ms: that is the inversion, seen from the kernel's side. In the PI report no third thread ran. Without `--prio` the first verdict becomes `INVERSION_CANDIDATE`, because the trace alone cannot prove the priorities. Our reports are in [docs/evidence/analyzer-nopi-qemu.txt](docs/evidence/analyzer-nopi-qemu.txt) and [docs/evidence/analyzer-pi-qemu.txt](docs/evidence/analyzer-pi-qemu.txt). The analyzer's own tests run without QNX: `python3 -m unittest discover -s tests`.
+
+## Step 11: repeat the runs and look at the spread
+
+One run can mislead. `scripts/guest_capture.sh` repeats baseline, inversion and PI three times on the guest. In every run it records 5 s of telemetry with a small collector on the guest, then a 3 s kernel trace of the same agent, then ends the agent with `kill -9`. Copy the script to the guest the same way as the agent in Step 3 (put it in the directory the HTTP server serves, for example `cp scripts/guest_capture.sh agent/build/x86_64/` on the host). Guest:
+
+```sh
+cd /tmp
+python3 -c "import urllib.request as u; u.urlretrieve('http://172.31.1.1:8000/guest_capture.sh','guest_capture.sh')"
+sh /tmp/guest_capture.sh 3
+cd /tmp/cap && python3 -m http.server 8001
+```
+
+The capture takes about 2 minutes and prints one `== run ... ==` line per run. Host:
+
+```bash
+source ~/qnx800/qnxsdp-env.sh
+python3 scripts/analyze_repeats.py --fetch http://172.31.1.11:8001 --dir /tmp/cap --out bench/REPEATS.md
+```
+
+The script fetches the files, decodes the six traces with `traceprinter`, runs the analyzer on each with the agent's pid and the base priorities seen in that run's telemetry, and prints a per-run table and a summary. Expected from our runs (2026-12-03, mean of 3 runs, min to max in brackets):
+
+| Scenario | Sampler response, max | Contended locks per trace | Mean wait |
+|---|---|---|---|
+| Baseline | 12.3 us (8.6 to 19.4) | not traced | not traced |
+| Priority inversion | 25,034.9 us (22,357.6 to 30,346.0) | 40 to 41, all `PRIORITY_INVERSION` | 21,860.2 us |
+| Priority inheritance | 3,124.8 us (3,064.9 to 3,227.8) | 42 to 43, all `BOUNDED_BLOCKING` | 3,027.6 us |
+
+The report also lists the priority range of every thread. With PI, thread 3 (the lock holder) reaches priority 50, the sampler's priority; without PI it stays at 10. That is the priority inheritance itself, seen in the telemetry. Our full report is [bench/REPEATS.md](bench/REPEATS.md); raw data is in `bench/runs/repeats/`.
 
 ## Troubleshooting
 
