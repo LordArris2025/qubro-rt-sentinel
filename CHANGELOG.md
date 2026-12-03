@@ -1,5 +1,8 @@
 # Changelog
 
+## v2.5 (2026-12-03)
+- New `docs/DEVPOST.md`: the text for the Devpost form, with the numbers copied from `bench/REPEATS.md` and the limits stated. `JUDGES.md` version line corrected (it still said v1.5).
+
 ## v2.4 (2026-12-03)
 - Documentation only. Recorded what the two local models answered in `docs/evidence/explain-local-llm.txt`: one reversed the priority-inheritance direction, the other copied the rule-based text. Conclusion kept in the docs: the rule-based text is the authoritative output; the model text is optional and unverified.
 

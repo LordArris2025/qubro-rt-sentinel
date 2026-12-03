@@ -8,7 +8,7 @@ Status words: **VERIFIED** = observed on a QNX 8.0 guest (or checked in this rep
 | Category | Developer Tooling & Host Tools |
 | Bonus entries | Best Codelab / Tutorial ([CODELAB.md](CODELAB.md)); Best use of QNX-specific Technologies ([docs/QNX_EVIDENCE.md](docs/QNX_EVIDENCE.md)) |
 | Platform | QNX SDP 8.0, target OS 8.0.0 `x86pc`, QEMU x86_64 guest, `qcc` variant `gcc_ntox86_64` |
-| Version | v1.5, see [CHANGELOG.md](CHANGELOG.md) |
+| Version | v2.5, see [CHANGELOG.md](CHANGELOG.md) |
 | Demo video | PENDING |
 
 ## 30-second summary
@@ -38,7 +38,7 @@ Sources: [bench/RESULTS.md](bench/RESULTS.md), [docs/evidence/TRACE_NOTES.md](do
 | Runs on QNX 8.0 | Agent built with `qcc` ([agent/Makefile](agent/Makefile)) and run on a QNX 8.0 QEMU guest: [bench/RESULTS.md](bench/RESULTS.md), [docs/evidence/priority-inversion-diag-qemu.txt](docs/evidence/priority-inversion-diag-qemu.txt), [docs/evidence/host-build.txt](docs/evidence/host-build.txt) | VERIFIED (QEMU) |
 | Public repository with an open-source license detectable in About | MIT [LICENSE](LICENSE) is in the repository | PENDING (repository is made public just before submission) |
 | Build and run instructions: QNX version, target, toolchain | [README.md](README.md) "Build and run", [CODELAB.md](CODELAB.md) | VERIFIED (steps were run by the author); host build, tests and doc checks re-run from a clean clone VERIFIED ([evidence](docs/evidence/clean-clone-build.txt)); guest steps not re-run from the clone |
-| Text description of features | [README.md](README.md) | VERIFIED; Devpost text PENDING |
+| Text description of features | [README.md](README.md) | VERIFIED; Devpost text drafted in [docs/DEVPOST.md](docs/DEVPOST.md), form submission PENDING |
 | QNX use identified by file and function | [docs/QNX_EVIDENCE.md](docs/QNX_EVIDENCE.md) | VERIFIED |
 | Demo video, public on YouTube, under 3 minutes, footage on the target | link will be added to the README | PENDING |
 | Category selected | Developer Tooling & Host Tools | PENDING (Devpost form) |
