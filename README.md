@@ -12,7 +12,7 @@ A native C agent for QNX SDP 8.0 measures real-time scheduling jitter with `Cloc
 | Toolchain | `qcc`, variant `gcc_ntox86_64` |
 | Host | Linux x86_64 with KVM, Python 3.9+ (standard library only) |
 | License | MIT, see [LICENSE](LICENSE) |
-| Version | v2.2, see [CHANGELOG.md](CHANGELOG.md) |
+| Version | v2.3, see [CHANGELOG.md](CHANGELOG.md) |
 
 ## Documents (reading order)
 
@@ -38,7 +38,8 @@ Status words: **VERIFIED** = observed on a QNX 8.0 guest and the evidence is in 
 | Resource manager `/dev/sentinel` with pulses (`resmgr/`) | VERIFIED (QEMU) | [docs/evidence/resmgr-qemu.txt](docs/evidence/resmgr-qemu.txt) |
 | Explanation of an analyzer result, rule-based, offline (`host/explain/explain_trace.py`) | VERIFIED (unit tests, trace fixtures) | [docs/evidence/explain-fixtures.txt](docs/evidence/explain-fixtures.txt) |
 | One-file HTML report ("dashboard") generated from the analyzer JSON | VERIFIED (generated from the fixtures; opened by the author in a browser: see evidence) | [docs/evidence/dashboard-sample.html](docs/evidence/dashboard-sample.html) |
-| Optional AI explanation: `--ai` sends a numbers-only summary to the Claude API | NOT MEASURED | request building and response parsing are unit-tested with a fake connection; no live API call has been made by the author |
+| Optional local-model explanation: `--local` asks a model served on the same computer (Ollama; run with `nemotron-3-nano:4b` and `nemotron-mini:4b`) to rewrite the rule-based text | VERIFIED that it runs (host, GTX 1060 3 GB); answer quality NOT guaranteed | [docs/evidence/explain-local-llm.txt](docs/evidence/explain-local-llm.txt) |
+| Optional Claude API explanation: `--ai` sends a numbers-only summary to the Claude API | NOT MEASURED | request building and response parsing are unit-tested with a fake connection; no live API call has been made by the author |
 | Repeated runs (3 per scenario) with spread | VERIFIED (QEMU) | [bench/REPEATS.md](bench/REPEATS.md), raw data in `bench/runs/repeats/` |
 | Priority boost with PI observed | VERIFIED (QEMU) | thread 3 reports priority 10 to 50 with PI and 10 to 10 without ([bench/REPEATS.md](bench/REPEATS.md)); base priorities in [docs/evidence/guest-qemu.txt](docs/evidence/guest-qemu.txt) |
 | Public repository, demo video | PENDING | the repository is made public just before submission |
@@ -177,10 +178,11 @@ While `sentinel_resmgr` runs it is the agent's only TCP client, so the host coll
 ```bash
 python3 host/analyzer/trace_analyzer.py trace.txt --prio 1=40 --prio 2=50 --prio 3=10 --prio 4=30 --json result.json
 python3 host/explain/explain_trace.py result.json --html report.html     # offline, rule-based
-ANTHROPIC_API_KEY=... python3 host/explain/explain_trace.py result.json --ai   # optional, sends a numbers-only summary
+python3 host/explain/explain_trace.py result.json --local --local-model nemotron-3-nano:4b   # optional, local Ollama, nothing leaves the computer
+ANTHROPIC_API_KEY=... python3 host/explain/explain_trace.py result.json --ai   # optional, sends a numbers-only summary to the Claude API
 ```
 
-The text is produced by fixed rules from the numbers in `result.json`. `--ai` is off by default; it sends only counts, times, thread numbers and priorities (no process ids, no addresses, no trace file) and reads the key from the environment, never from a file. See [PRIVACY.md](PRIVACY.md).
+The text is produced by fixed rules from the numbers in `result.json`. `--local` and `--ai` are off by default; a model only rewrites the rule-based text and its output is always printed after it with a warning that it can be wrong; it sends only counts, times, thread numbers and priorities (no process ids, no addresses, no trace file) and reads the key from the environment, never from a file. See [PRIVACY.md](PRIVACY.md).
 
 ## QNX APIs and tools used
 

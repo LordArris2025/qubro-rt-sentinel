@@ -8,5 +8,6 @@
 - `/dev/sentinel` (resource manager) is readable by every process on the guest (mode 0444): any local process can read the timing frame.
 - No accounts, analytics, tracking or advertising.
 - No AI service is called by default. Only `host/explain/explain_trace.py --ai` calls one (the Claude API, `api.anthropic.com`). It sends: counts of lock verdicts, mean and longest wait, and for the longest wait the thread numbers, run time, verdict text and the priorities and run shares of the other threads. It does not send the trace file, process ids, mutex addresses or file paths. The key is read from the environment variable `ANTHROPIC_API_KEY`; it is never written to a file or to the repository. Without `--ai` the explanation is produced offline.
+- `--local` sends the same numbers-only summary, but to a model server on this computer (default `http://localhost:11434`, Ollama). The tool refuses an address that is not localhost, 127.0.0.1 or ::1. No key is needed.
 - The HTML report from `--html` is a local file with no external resources (no scripts, fonts or images loaded from the network).
 - No license keys, credentials or personal data are stored in this repository.

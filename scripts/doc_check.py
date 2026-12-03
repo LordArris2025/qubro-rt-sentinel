@@ -30,7 +30,7 @@ REQUIRED = [
     "bench/RESULTS.md", "bench/REPEATS.md", "docs/evidence/guest-qemu.txt", "docs/evidence/resmgr-qemu.txt",
     "docs/evidence/sigterm-no-client-qemu.txt", "docs/evidence/clean-clone-build.txt", "resmgr/src/sentinel_resmgr.c", "agent/src/rt_sentinel_agent.c", "host/analyzer/trace_analyzer.py",
     "tests/test_trace_analyzer.py", "host/explain/explain_trace.py", "tests/test_explain_trace.py",
-    "docs/evidence/explain-fixtures.txt", "docs/evidence/dashboard-sample.html",
+    "docs/evidence/explain-fixtures.txt", "docs/evidence/explain-local-llm.txt", "docs/evidence/dashboard-sample.html",
 ]
 PLACEHOLDER_RE = re.compile(
     r"\bTODO\b|\bFIXME\b|\bTBD\b|lorem ipsum|<[a-z_ ]*(?:ip|address|name|path|pid|your)[a-z_ ]*>",

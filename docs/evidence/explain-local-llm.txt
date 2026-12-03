@@ -1,0 +1,15 @@
+# explain_trace.py --local on the trace fixture excerpt_nopi.txt, host Manjaro, Ollama ollama version is 0.32.6, GTX 1060 3 GB, 2026-12-03
+
+$ python3 host/explain/explain_trace.py r_nopi.json --local --local-model nemotron-mini:4b
+--- Local model explanation (nemotron-mini:4b) ---
+Sure, I can help you simplify the analyzer text for a developer. Here's a simpler version: "1 mutex lock with priority inversion occurred when high-priority thread (tid 2) waited for a lower-priority lock held by tid 3 while another middle-priority thread (tid 4, prio 30 between holder 10 and waiter 50) ran the CPU for most of its window. To fix this issue, consider setting pthread_mutexattr_setprotocol in the mutex creation with PTHREAD_PRIO_INHERIT to ensure that high-priority threads always inherit priority when holding a lock."
+(Model output: it can be wrong. The rule-based text above is the authoritative part.)
+(run time: 16 s)
+
+$ python3 host/explain/explain_trace.py r_nopi.json --local --local-model nemotron-3-nano:4b
+--- Local model explanation (nemotron-3-nano:4b) ---
+1 contended mutex lock(s): mean wait 21069.8 us, longest wait 21069.8 us.  
+1 of them are PRIORITY_INVERSION: a high-priority thread (tid 2) waited for a lock held by a lower-priority thread (tid 3), and a middle-priority thread kept the CPU meanwhile. Worst case: tid 4 (prio 30, between holder 10 and waiter 50) ran 85% of the window  
+Common fix on QNX: create the mutex with pthread_mutexattr_setprotocol(..., PTHREAD_PRIO_INHERIT) so the holder runs at the waiter's priority while it holds the lock. Re-trace to confirm.
+(Model output: it can be wrong. The rule-based text above is the authoritative part.)
+(run time: 37 s)

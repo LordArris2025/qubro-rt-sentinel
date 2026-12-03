@@ -4,6 +4,9 @@
 Default: a rule-based explanation built only from the numbers in the analyzer JSON (no network).
 Optional --ai: send ONLY the summary below to the Claude API and print its answer next to the
 rule-based text. The key is read from the environment variable ANTHROPIC_API_KEY, never from a file.
+Optional --local: send the same summary to a model served on this computer (Ollama, default
+http://localhost:11434). Nothing leaves the machine if the address is local. A model only rewrites the
+rule-based text in plain words; the rule-based text stays the authoritative part of the output.
 Standard library only.
 """
 import argparse
@@ -11,10 +14,15 @@ import html
 import json
 import os
 import sys
+import urllib.error
+import urllib.parse
 import urllib.request
 
 API_URL = "https://api.anthropic.com/v1/messages"
 DEFAULT_MODEL = "claude-sonnet-5-5"
+DEFAULT_LOCAL_MODEL = "nemotron-3-nano:4b"
+DEFAULT_LOCAL_URL = "http://localhost:11434"
+AI_NOTE = "Model output: it can be wrong. The rule-based text above is the authoritative part."
 MAX_ROWS = 40
 
 
@@ -83,12 +91,45 @@ def rule_based(data):
     return "\n".join(lines)
 
 
+def build_prompt(data):
+    """Prompt for any model. The model only rewrites the rule-based text; it gets the facts and the roles."""
+    return ("You help a developer read a QNX kernel-trace analysis.\n"
+            "Roles: the WAITER is the thread that waits for the lock (waiter_tid); the HOLDER is the thread that owns "
+            "the lock (holder_tid); 'others' are other threads that ran while the waiter waited.\n\n"
+            "FACTS (JSON):\n%s\n\nANALYZER TEXT:\n%s\n\n"
+            "Task: rewrite the ANALYZER TEXT in simple words for a developer, at most 100 words. Keep every number and "
+            "thread number exactly as given. Do not add any fact, number or cause that is not in FACTS or ANALYZER TEXT. "
+            "Do not swap waiter and holder."
+            % (json.dumps(facts(data), indent=1), rule_based(data)))
+
+
 def build_request(data, model=DEFAULT_MODEL):
-    prompt = ("You are helping a developer read a QNX kernel-trace analysis. Facts (JSON):\n%s\n\n"
-              "Explain in at most 120 words what happened and what to check next. Use only these facts; "
-              "if something is not in the facts, say it is unknown. Do not invent numbers."
-              % json.dumps(facts(data), indent=1))
-    return {"model": model, "max_tokens": 400, "messages": [{"role": "user", "content": prompt}]}
+    return {"model": model, "max_tokens": 400, "messages": [{"role": "user", "content": build_prompt(data)}]}
+
+
+def is_local_url(url):
+    host = urllib.parse.urlparse(url).hostname or ""
+    return host in ("localhost", "127.0.0.1", "::1")
+
+
+def call_local(data, model=DEFAULT_LOCAL_MODEL, url=DEFAULT_LOCAL_URL, opener=urllib.request.urlopen, timeout=600):
+    """Ask a local Ollama server. Models that think first can be slow; if the server rejects the
+    'think' switch the request is repeated without it."""
+    def post(payload):
+        req = urllib.request.Request(url.rstrip("/") + "/api/chat", data=json.dumps(payload).encode(),
+                                     method="POST", headers={"content-type": "application/json"})
+        with opener(req, timeout=timeout) as r:
+            return json.load(r)
+    payload = {"model": model, "stream": False, "think": False,
+               "messages": [{"role": "user", "content": build_prompt(data)}]}
+    try:
+        resp = post(payload)
+    except urllib.error.HTTPError as ex:
+        if ex.code != 400:
+            raise
+        del payload["think"]
+        resp = post(payload)
+    return (resp.get("message", {}).get("content") or "").strip()
 
 
 def call_api(data, key, model=DEFAULT_MODEL, opener=urllib.request.urlopen):
@@ -100,7 +141,7 @@ def call_api(data, key, model=DEFAULT_MODEL, opener=urllib.request.urlopen):
     return "".join(b.get("text", "") for b in resp.get("content", []) if b.get("type") == "text").strip()
 
 
-def render_html(data, explanation, ai_text=None):
+def render_html(data, explanation, ai_text=None, ai_label="AI explanation (summary numbers only)"):
     e = html.escape
     s = data["summary"]
     rows = []
@@ -109,7 +150,7 @@ def render_html(data, explanation, ai_text=None):
         rows.append("<tr class='%s'><td>%d</td><td>%.1f</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>" % (
             e(lk["verdict"]), i, lk["blocked_us"], lk["waiter_tid"], lk["holder_tid"], e(oth), e(lk["verdict"]), e(lk["reason"])))
     more = "" if len(data["locks"]) <= MAX_ROWS else "<p>Showing the first %d of %d locks.</p>" % (MAX_ROWS, len(data["locks"]))
-    ai = ("<h2>AI explanation (Claude API, summary numbers only)</h2><pre>%s</pre>" % e(ai_text)) if ai_text else ""
+    ai = ("<h2>%s</h2><pre>%s</pre><p><small>%s</small></p>" % (e(ai_label), e(ai_text), e(AI_NOTE))) if ai_text else ""
     return """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Qubro RT-Sentinel report</title><style>
 body{font-family:system-ui,sans-serif;margin:1.5rem auto;max-width:60rem;padding:0 1rem;color:#1b1b1b;background:#fff}
@@ -133,7 +174,10 @@ def main(argv=None):
     ap.add_argument("json", help="file written by trace_analyzer.py --json")
     ap.add_argument("--html", metavar="FILE", help="write a one-file HTML dashboard")
     ap.add_argument("--ai", action="store_true", help="also ask the Claude API (needs ANTHROPIC_API_KEY)")
-    ap.add_argument("--model", default=os.environ.get("QUBRO_MODEL", DEFAULT_MODEL))
+    ap.add_argument("--model", default=os.environ.get("QUBRO_MODEL", DEFAULT_MODEL), help="Claude model for --ai")
+    ap.add_argument("--local", action="store_true", help="also ask a model on this computer (Ollama)")
+    ap.add_argument("--local-model", default=os.environ.get("QUBRO_LOCAL_MODEL", DEFAULT_LOCAL_MODEL))
+    ap.add_argument("--local-url", default=os.environ.get("QUBRO_LOCAL_URL", DEFAULT_LOCAL_URL))
     a = ap.parse_args(argv)
     try:
         data = load(a.json)
@@ -143,19 +187,33 @@ def main(argv=None):
     text = rule_based(data)
     print(text)
     ai_text = None
-    if a.ai:
+    ai_label = "AI explanation (summary numbers only)"
+    if a.local:
+        if not is_local_url(a.local_url):
+            print("\n--local: %s is not a local address; the summary would leave this computer. Skipped." % a.local_url,
+                  file=sys.stderr)
+        else:
+            try:
+                ai_text = call_local(data, a.local_model, a.local_url)
+                ai_label = "Local model explanation (%s)" % a.local_model
+                print("\n--- %s ---\n%s\n(%s)" % (ai_label, ai_text, AI_NOTE))
+            except Exception as ex:
+                print("\n--local failed: %s (is 'ollama serve' running and the model pulled?)" % type(ex).__name__,
+                      file=sys.stderr)
+    if a.ai and ai_text is None:
         key = os.environ.get("ANTHROPIC_API_KEY")
         if not key:
             print("\n--ai: ANTHROPIC_API_KEY is not set; skipped.", file=sys.stderr)
         else:
             try:
                 ai_text = call_api(data, key, a.model)
-                print("\n--- AI explanation (summary numbers only were sent) ---\n" + ai_text)
+                ai_label = "AI explanation (Claude API, summary numbers only)"
+                print("\n--- %s ---\n%s\n(%s)" % (ai_label, ai_text, AI_NOTE))
             except Exception as ex:  # network / API errors must not hide the rule-based result
                 print("\n--ai failed: %s" % type(ex).__name__, file=sys.stderr)
     if a.html:
         with open(a.html, "w") as f:
-            f.write(render_html(data, text, ai_text))
+            f.write(render_html(data, text, ai_text, ai_label))
         print("\nwrote %s" % a.html)
     return 0
 
