@@ -12,7 +12,7 @@ A native C agent for QNX SDP 8.0 measures real-time scheduling jitter with `Cloc
 | Toolchain | `qcc`, variant `gcc_ntox86_64` |
 | Host | Linux x86_64 with KVM, Python 3.9+ (standard library only) |
 | License | MIT, see [LICENSE](LICENSE) |
-| Version | v2.1, see [CHANGELOG.md](CHANGELOG.md) |
+| Version | v2.2, see [CHANGELOG.md](CHANGELOG.md) |
 
 ## Documents (reading order)
 
@@ -36,7 +36,9 @@ Status words: **VERIFIED** = observed on a QNX 8.0 guest and the evidence is in 
 | Clock tick of the guest is 1 ms | VERIFIED | [docs/evidence/tickprobe-qemu.txt](docs/evidence/tickprobe-qemu.txt) |
 | Automatic trace analyzer (`host/analyzer/trace_analyzer.py`): names the blocked thread, the lock holder and the thread that ran meanwhile | VERIFIED | [no PI](docs/evidence/analyzer-nopi-qemu.txt), [PI](docs/evidence/analyzer-pi-qemu.txt), unit tests in `tests/` |
 | Resource manager `/dev/sentinel` with pulses (`resmgr/`) | VERIFIED (QEMU) | [docs/evidence/resmgr-qemu.txt](docs/evidence/resmgr-qemu.txt) |
-| Dashboard, AI explanation | PENDING | not implemented yet |
+| Explanation of an analyzer result, rule-based, offline (`host/explain/explain_trace.py`) | VERIFIED (unit tests, trace fixtures) | [docs/evidence/explain-fixtures.txt](docs/evidence/explain-fixtures.txt) |
+| One-file HTML report ("dashboard") generated from the analyzer JSON | VERIFIED (generated from the fixtures; opened by the author in a browser: see evidence) | [docs/evidence/dashboard-sample.html](docs/evidence/dashboard-sample.html) |
+| Optional AI explanation: `--ai` sends a numbers-only summary to the Claude API | NOT MEASURED | request building and response parsing are unit-tested with a fake connection; no live API call has been made by the author |
 | Repeated runs (3 per scenario) with spread | VERIFIED (QEMU) | [bench/REPEATS.md](bench/REPEATS.md), raw data in `bench/runs/repeats/` |
 | Priority boost with PI observed | VERIFIED (QEMU) | thread 3 reports priority 10 to 50 with PI and 10 to 10 without ([bench/REPEATS.md](bench/REPEATS.md)); base priorities in [docs/evidence/guest-qemu.txt](docs/evidence/guest-qemu.txt) |
 | Public repository, demo video | PENDING | the repository is made public just before submission |
@@ -170,6 +172,16 @@ cat /dev/sentinel                        # while both run: one JSON frame
 
 While `sentinel_resmgr` runs it is the agent's only TCP client, so the host collector cannot connect to the same agent at the same time. Output of our run: [docs/evidence/resmgr-qemu.txt](docs/evidence/resmgr-qemu.txt).
 
+**10. Explain a result and make an HTML report (host).**
+
+```bash
+python3 host/analyzer/trace_analyzer.py trace.txt --prio 1=40 --prio 2=50 --prio 3=10 --prio 4=30 --json result.json
+python3 host/explain/explain_trace.py result.json --html report.html     # offline, rule-based
+ANTHROPIC_API_KEY=... python3 host/explain/explain_trace.py result.json --ai   # optional, sends a numbers-only summary
+```
+
+The text is produced by fixed rules from the numbers in `result.json`. `--ai` is off by default; it sends only counts, times, thread numbers and priorities (no process ids, no addresses, no trace file) and reads the key from the environment, never from a file. See [PRIVACY.md](PRIVACY.md).
+
 ## QNX APIs and tools used
 
 In [agent/src/rt_sentinel_agent.c](agent/src/rt_sentinel_agent.c): `ClockCycles()`, `ClockPeriod()`, `SYSPAGE_ENTRY(qtime)`, `SchedGet()`, `pthread_setschedparam()` (`SCHED_FIFO`), `ThreadCtl(_NTO_TCTL_RUNMASK)`, `devctl()` with `DCMD_PROC_INFO` and `DCMD_PROC_TIDSTATUS` on `/proc/self/as`, `pthread_mutexattr_setprotocol()` (`PTHREAD_PRIO_NONE` / `PTHREAD_PRIO_INHERIT`), `clock_nanosleep()`.
@@ -195,7 +207,8 @@ agent/tools/tickprobe.c         clock tick probe
 resmgr/src/sentinel_resmgr.c    /dev/sentinel resource manager (C, QNX)
 host/sentinel_host.py           Python collector (alerts, JSONL log)
 host/analyzer/trace_analyzer.py trace analyzer (traceprinter text -> report)
-tests/                          analyzer unit tests and trace fixtures
+host/explain/explain_trace.py   host: explanation text and HTML report from the analyzer JSON
+tests/                          analyzer and explain unit tests, trace fixtures
 scripts/verify_env.sh           checks qcc and QEMU/KVM
 scripts/sync.sh                 commit helper with secret scan
 scripts/doc_check.py            documentation check (links, placeholders, numbers)
@@ -213,7 +226,7 @@ CHANGELOG.md
 
 ## AI assistance disclosure
 
-This project was developed with Claude (Anthropic) as a coding and documentation assistant. Builds, measurements and kernel traces were run by the author on QNX. The tool itself calls no AI model. Details in [THIRD_PARTY.md](THIRD_PARTY.md).
+This project was developed with Claude (Anthropic) as a coding and documentation assistant. Builds, measurements and kernel traces were run by the author on QNX. By default the tool calls no AI model; the optional `--ai` flag of `host/explain/explain_trace.py` calls the Claude API (see [PRIVACY.md](PRIVACY.md)). Details in [THIRD_PARTY.md](THIRD_PARTY.md).
 
 ## License and trademarks
 

@@ -55,7 +55,7 @@ Sources: [bench/RESULTS.md](bench/RESULTS.md), [docs/evidence/TRACE_NOTES.md](do
 | Technological Implementation | [agent/src/rt_sentinel_agent.c](agent/src/rt_sentinel_agent.c), [resmgr/src/sentinel_resmgr.c](resmgr/src/sentinel_resmgr.c), [host/analyzer/trace_analyzer.py](host/analyzer/trace_analyzer.py), [docs/QNX_EVIDENCE.md](docs/QNX_EVIDENCE.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Agent, collector, analyzer and resource manager VERIFIED (QEMU) |
 | Design | [README.md](README.md), [CODELAB.md](CODELAB.md); the analyzer prints a plain-text report and JSON | VERIFIED (text tools); dashboard PENDING |
 | Potential Impact | A repeatable way to show, with kernel-trace numbers, whether a mutex needs priority inheritance: [CODELAB.md](CODELAB.md) | VERIFIED on QEMU; real hardware NOT MEASURED |
-| Innovation and AI Creativity | The analyzer turns raw kernel events into a holder / hog / verdict report using fixed rules. No AI model is used. An AI explanation layer is planned, not implemented | PENDING |
+| Innovation and AI Creativity | The analyzer turns raw kernel events into a holder / hog / verdict report using fixed rules; `host/explain/explain_trace.py` turns that report into plain-language text and a one-file HTML report (VERIFIED on fixtures). An optional `--ai` mode sends a numbers-only summary to the Claude API; its request and parsing are unit-tested with a fake connection, a live call is NOT MEASURED | VERIFIED (rule-based part); NOT MEASURED (live API call) |
 
 ## How to reproduce
 

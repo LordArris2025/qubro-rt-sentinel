@@ -11,4 +11,4 @@ All source code in this repository is original work under the MIT license (see [
 
 ## AI assistance disclosure
 
-Claude (Anthropic) was used as a coding and documentation assistant during development: drafting code and documents, and building the trace analyzer and its tests. The author ran all builds, QEMU sessions, measurements and kernel traces, and the numbers in this repository come from those runs. No AI model is called by the project's code at run time.
+Claude (Anthropic) was used as a coding and documentation assistant during development: drafting code and documents, and building the trace analyzer and its tests. The author ran all builds, QEMU sessions, measurements and kernel traces, and the numbers in this repository come from those runs. No AI model is called by the project's code at run time unless the user passes `--ai` to `host/explain/explain_trace.py`, which then sends a numbers-only summary to the Claude API using the user's own key (environment variable).

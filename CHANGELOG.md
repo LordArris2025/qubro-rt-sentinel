@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.2 (2026-12-03)
+- New `host/explain/explain_trace.py`: reads the analyzer's `--json` file and prints a plain-language explanation built by fixed rules from its numbers (offline). `--html FILE` writes a one-file HTML report (works in light and dark mode, loads nothing from the network). `--ai` optionally sends a numbers-only summary to the Claude API (key from `ANTHROPIC_API_KEY`); this part has not been called live (NOT MEASURED).
+- 9 new unit tests (`tests/test_explain_trace.py`), including a check that the summary sent to the API has no mutex address or process id, and that HTML is escaped.
+- Evidence on the trace fixtures: `docs/evidence/explain-fixtures.txt`, `docs/evidence/dashboard-sample.html`.
+- `PRIVACY.md`, `THIRD_PARTY.md`, `README.md`, `JUDGES.md`, `docs/KNOWN_LIMITATIONS.md` updated; the earlier statement "no AI is called" now says "not by default".
+
 ## v2.1 (2026-12-03)
 - Clean-clone check: the repository (commit 24e5c65) was cloned into an empty folder and built with the QNX SDP 8.0 toolchain. The agent binary has the same md5 as the binary that was measured and run on the guest (5f990abd403f7271c1316d61308194ba), so the comment-only changes of v1.5 did not change the measured code. The resource manager builds (15,376 bytes). The 9 analyzer tests and `scripts/doc_check.py` pass in the clone. Evidence: `docs/evidence/clean-clone-build.txt`.
 - Not done by this check: the codelab steps that run on the QNX guest were not re-run from the clone; they are from the author's own runs.
