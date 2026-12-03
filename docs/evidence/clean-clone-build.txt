@@ -1,0 +1,15 @@
+# Clean-clone build check (host Manjaro x86_64, QNX SDP 8.0)
+cloned commit: 24e5c65 v2.0: /dev/sentinel resource manager (resmgr_attach, pulses), demo evidence, SIGTERM cause, doc updates
+$ md5sum agent/build/x86_64/rt_sentinel_agent   (built from the clean clone)
+5f990abd403f7271c1316d61308194ba  agent/build/x86_64/rt_sentinel_agent
+$ md5 of the binary that was measured and run on the guest (docs/evidence/host-build.txt)
+5f990abd403f7271c1316d61308194ba  agent/build/x86_64/rt_sentinel_agent
+$ size of resmgr built from the clean clone (bytes)
+15376
+$ python3 -m unittest discover -s tests
+Ran 9 tests in 0.002s
+
+OK
+$ python3 scripts/doc_check.py   (last lines)
+
+All documentation checks passed.

@@ -4,7 +4,7 @@
 
 **Time:** about 60 minutes. **Level:** beginner to intermediate C and Linux.
 
-**Status:** every command and every expected number below comes from the author's own runs on QNX 8.0 under QEMU (2026-12-01 and 2026-12-02). A full re-run from a clean clone is PENDING and will be recorded here. Numbers are QEMU numbers; yours will differ a little.
+**Status:** every command and every expected number below comes from the author's own runs on QNX 8.0 under QEMU (2026-12-01 and 2026-12-02). The host side (build, analyzer tests, doc check) was re-run from a clean clone: see [docs/evidence/clean-clone-build.txt](docs/evidence/clean-clone-build.txt). The guest steps were not re-run from the clone. Numbers are QEMU numbers; yours will differ a little.
 
 ## What you need
 

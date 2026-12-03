@@ -1,5 +1,10 @@
 # Changelog
 
+## v2.1 (2026-12-03)
+- Clean-clone check: the repository (commit 24e5c65) was cloned into an empty folder and built with the QNX SDP 8.0 toolchain. The agent binary has the same md5 as the binary that was measured and run on the guest (5f990abd403f7271c1316d61308194ba), so the comment-only changes of v1.5 did not change the measured code. The resource manager builds (15,376 bytes). The 9 analyzer tests and `scripts/doc_check.py` pass in the clone. Evidence: `docs/evidence/clean-clone-build.txt`.
+- Not done by this check: the codelab steps that run on the QNX guest were not re-run from the clone; they are from the author's own runs.
+- The agent build prints one compiler warning (`spin_us` defined but not used). It is left as it is, so that the measured binary stays unchanged. Recorded in `docs/KNOWN_LIMITATIONS.md`.
+
 ## v2.0 (2026-12-03)
 - New QNX resource manager `resmgr/src/sentinel_resmgr.c` (build: `cd resmgr && make`). It registers `/dev/sentinel`; `cat /dev/sentinel` returns the latest telemetry frame of the agent. A reader thread takes the frames from the agent's TCP port and tells the dispatch thread with `MsgSendPulse()`. The agent itself is unchanged, so all earlier measurements stay valid.
 - Run on QNX 8.0 (QEMU): `/dev/sentinel` appears as a character device, `seq` rose from 60 to 81 in one second, after the agent ended a read returned an error line instead of a stale frame, the resource manager reconnected to a new agent, and `/dev/sentinel` disappeared when the resource manager ended. Evidence: `docs/evidence/resmgr-qemu.txt` (output of `scripts/resmgr_demo.sh`).

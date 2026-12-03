@@ -28,7 +28,7 @@ REQUIRED = [
     "THIRD_PARTY.md", "docs/ARCHITECTURE.md", "docs/QNX_EVIDENCE.md",
     "docs/KNOWN_LIMITATIONS.md", "docs/PROTOCOL.md", "docs/evidence/TRACE_NOTES.md",
     "bench/RESULTS.md", "bench/REPEATS.md", "docs/evidence/guest-qemu.txt", "docs/evidence/resmgr-qemu.txt",
-    "docs/evidence/sigterm-no-client-qemu.txt", "resmgr/src/sentinel_resmgr.c", "agent/src/rt_sentinel_agent.c", "host/analyzer/trace_analyzer.py",
+    "docs/evidence/sigterm-no-client-qemu.txt", "docs/evidence/clean-clone-build.txt", "resmgr/src/sentinel_resmgr.c", "agent/src/rt_sentinel_agent.c", "host/analyzer/trace_analyzer.py",
     "tests/test_trace_analyzer.py",
 ]
 PLACEHOLDER_RE = re.compile(

@@ -25,4 +25,5 @@ Kept honest on purpose. Update this file in the same commit as the change it des
 | Build targets | `make ARCH=aarch64` exists in the Makefile but was never built | NOT MEASURED |
 | Resource manager | One frame per `open()`; read with a buffer of 4096 bytes or more or the end of the frame is cut off. It is the agent's only TCP client, so the host collector cannot connect while it runs. Needs root. Run only on the QEMU guest, with the demo script; not load-tested, not hardened. The device is readable by every local process | Open |
 | Not implemented | Dashboard, AI explanation | PENDING |
-| Project process | Repository is private until just before submission; demo video not recorded; codelab not yet re-run from a clean clone | PENDING |
+| Build warning | `qcc` prints `'spin_us' defined but not used` for `agent/src/rt_sentinel_agent.c`. Harmless; not removed, so that the measured binary (md5 5f990abd403f7271c1316d61308194ba) stays unchanged | Open |
+| Project process | Repository is private until just before submission; demo video not recorded. Host build, analyzer tests and doc checks were re-run from a clean clone ([evidence](evidence/clean-clone-build.txt)); the guest steps of the codelab were not re-run from the clone | PENDING |
