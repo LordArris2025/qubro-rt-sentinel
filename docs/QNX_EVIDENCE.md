@@ -19,6 +19,18 @@ Every QNX-specific API and tool used by the project, where it is, and what shows
 | `clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME)` | `sampler_thread`, `main` | Drift-free periodic wake-ups | VERIFIED | `n` and `missed` fields in the frames; [evidence/tickprobe-qemu.txt](evidence/tickprobe-qemu.txt) |
 | POSIX semaphore `sem_init` / `sem_post` / `sem_wait` | `main`, `low_thread`, `hog_thread` | Release the hog only after the lock is taken | VERIFIED | `THSEM` events in the trace excerpts |
 
+## APIs used by the resource manager
+
+All in [resmgr/src/sentinel_resmgr.c](../resmgr/src/sentinel_resmgr.c). Evidence for every row: [evidence/resmgr-qemu.txt](evidence/resmgr-qemu.txt) (output of `scripts/resmgr_demo.sh` on the QNX 8.0 QEMU guest).
+
+| QNX API / feature | Function | Purpose | Status | What the evidence shows |
+|---|---|---|---|---|
+| `dispatch_create()`, `dispatch_context_alloc()`, `dispatch_block()`, `dispatch_handler()` | `main` | Message loop of the resource manager | VERIFIED | `pidin`: thread 1 in `RECEIVE`, serving reads |
+| `resmgr_attach()` with `iofunc_func_init()` and `iofunc_attr_init()` (`S_IFCHR`, mode 0444) | `main` | Register the path `/dev/sentinel` | VERIFIED | `ls -l` shows `cr--r--r--`; the entry is gone after the process ends |
+| `iofunc_read_verify()`, `SETIOV`, `_IO_SET_READ_NBYTES` | `io_read` | Answer `read()` with the latest frame | VERIFIED | `cat /dev/sentinel` prints JSON frames |
+| `pulse_attach()` (`MSG_FLAG_ALLOC_PULSE`), `message_connect()` (`MSG_FLAG_SIDE_CHANNEL`), `MsgSendPulse()` | `main`, `publish`, `on_pulse` | The reader thread tells the dispatch thread that a new frame is ready | VERIFIED | `seq` rises from 60 to 81 in one second; after a reconnect it restarts |
+| `pthread_mutexattr_setprotocol(PTHREAD_PRIO_INHERIT)` | `main` | Staging-buffer mutex uses priority inheritance | Written; no separate evidence | none |
+
 ## QNX tools used
 
 | Tool | Where it runs | Purpose | Status | Evidence |
@@ -37,6 +49,4 @@ Every QNX-specific API and tool used by the project, where it is, and what shows
 
 | Item | Status |
 |---|---|
-| Resource manager (`iofunc`, `dispatch`, `resmgr_attach`) exposing `/dev/sentinel` | PENDING |
-| `MsgSendPulse` / channels for non-blocking signalling | PENDING |
 | Real hardware (Raspberry Pi 4 or x86 board), `make ARCH=aarch64` | NOT MEASURED |

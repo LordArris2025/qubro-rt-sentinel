@@ -1,0 +1,13 @@
+# SIGTERM on an agent that has no client, QNX 8.0 QEMU guest, 2026-12-03
+# Console output of one session (typed on the guest). Pid 81931 is system/bin/io-sock, the network stack
+# (see the pidin output in resmgr-qemu.txt). Earlier in the same session, an agent WITH a connected client
+# (the resource manager) ended normally after SIGTERM; the agent below had no client.
+$ kill 1355817; sleep 2; pidin | grep sentinel; ls -l /dev/sentinel
+ls: /dev/sentinel: No such file or directory
+$ /tmp/rt_sentinel_agent > /tmp/agent2.log 2>&1 & A=$!; sleep 1; kill $A; sleep 2; echo "agent pid $A"; pidin | grep rt_sentinel
+[1] 1560611
+agent pid 1560611
+ 1560611   1 tmp/rt_sentinel_agent         40f REPLY          81931
+ 1560611   2 tmp/rt_sentinel_agent         50f DEAD
+# Reading: the sampler thread (tid 2) has ended; the main thread (tid 1) is still blocked in a call that
+# is served by io-sock (the accept() that waits for a client) and the process stays alive. kill -9 ended it.

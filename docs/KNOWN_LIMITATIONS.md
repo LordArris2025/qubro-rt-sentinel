@@ -18,10 +18,11 @@ Kept honest on purpose. Update this file in the same commit as the change it des
 | Analyzer: input | Needs the text from `traceprinter`; it does not read `.kev` files itself | By design |
 | Telemetry | Thread `state` is the raw numeric code; the host tool does not map it to names | Open |
 | Security | The agent accepts any TCP client on its port and has no authentication. One client at a time; a stale collector steals the connection | NOT hardened; use an isolated link |
-| Agent shutdown | After `kill` (SIGTERM) the process stayed alive in one test and still held TCP 9090; `kill -9` ended it. Cause not investigated. Check `pidin` before restarting | Open |
+| Agent shutdown | `kill` (SIGTERM) does not end an agent that has no client connected: its main thread is blocked in the socket call `accept()` (inferred from state `REPLY` on `io-sock`) and the signal does not interrupt it, so it keeps TCP 9090. With a client connected SIGTERM works. `kill -9` always works ([evidence/sigterm-no-client-qemu.txt](evidence/sigterm-no-client-qemu.txt)). Not fixed, to keep the measured binary unchanged. Check `pidin` before restarting | Open |
 | Privileges | `SCHED_FIFO` needs root or the scheduling ability on the guest | By design |
 | Transfer | Files move over HTTP because SSH with default credentials was refused on this image | By design |
 | Raw traces | `.kev` files are not committed (`scripts/sync.sh` refuses them); decoded excerpts and analyzer reports are | By design |
 | Build targets | `make ARCH=aarch64` exists in the Makefile but was never built | NOT MEASURED |
-| Not implemented | Resource manager `/dev/sentinel`, dashboard, AI explanation | PENDING |
+| Resource manager | One frame per `open()`; read with a buffer of 4096 bytes or more or the end of the frame is cut off. It is the agent's only TCP client, so the host collector cannot connect while it runs. Needs root. Run only on the QEMU guest, with the demo script; not load-tested, not hardened. The device is readable by every local process | Open |
+| Not implemented | Dashboard, AI explanation | PENDING |
 | Project process | Repository is private until just before submission; demo video not recorded; codelab not yet re-run from a clean clone | PENDING |

@@ -33,6 +33,7 @@ Two independent views of the same event:
 | Tick probe | [agent/tools/tickprobe.c](../agent/tools/tickprobe.c) | C | Measures the guest clock tick and timer behaviour |
 | Host collector | [host/sentinel_host.py](../host/sentinel_host.py) | Python 3.9+ | Reads frames, prints alerts, writes JSONL |
 | Trace analyzer | [host/analyzer/trace_analyzer.py](../host/analyzer/trace_analyzer.py) | Python 3.9+ | Finds contended mutex locks in `traceprinter` text |
+| Resource manager | [resmgr/src/sentinel_resmgr.c](../resmgr/src/sentinel_resmgr.c) | C (QNX, `qcc`) | Registers `/dev/sentinel`; serves the latest agent frame to any process that reads it |
 | Tests | [tests/test_trace_analyzer.py](../tests/test_trace_analyzer.py) | Python `unittest` | Analyzer acceptance tests on trace excerpts |
 | Helpers | [scripts/](../scripts) | bash, Python | Environment check, commit guard, documentation check, repeated-run capture on the guest (`guest_capture.sh`) and its analysis on the host (`analyze_repeats.py`) |
 
@@ -69,6 +70,23 @@ Input: text from `traceprinter -f FILE.kev`. Time is converted from clock cycles
 
 Priorities are not in the trace. They are used only when supplied with `--prio TID=PRIORITY` (taken from the telemetry `threads` field or from `pidin`). `THMUON_MUTEX` events are ignored because their meaning was not checked.
 
+## Resource manager `/dev/sentinel`
+
+```mermaid
+flowchart LR
+  AG["rt_sentinel_agent"] -- "JSON lines, TCP 9090" --> RD["reader thread"]
+  RD -- "newest frame" --> ST[("staging buffer + mutex")]
+  RD -- "MsgSendPulse" --> DT["dispatch thread"]
+  ST -- "copied on pulse" --> DT
+  DT -- "read() reply" --> CL["any process: cat /dev/sentinel"]
+```
+
+- A reader thread connects to the agent on 127.0.0.1:9090 (and reconnects), keeps the newest line in a staging buffer and sends a pulse to the resource manager's own channel.
+- The pulse handler runs in the dispatch thread and copies the staging buffer to the published buffer. Only the dispatch thread reads the published buffer, so `io_read()` needs no lock.
+- Each `open()` gets one frame; a second `read()` returns 0 bytes. When the agent disconnects the frame is withdrawn and a read returns an error line instead of stale data.
+- It is the agent's only TCP client while it runs, so the host collector cannot connect at the same time. The agent is not changed.
+- Evidence: [evidence/resmgr-qemu.txt](evidence/resmgr-qemu.txt).
+
 ## Design decisions
 
 - **Period of 2 ms by default.** The guest clock tick is 1 ms ([evidence/tickprobe-qemu.txt](evidence/tickprobe-qemu.txt)), so shorter periods are quantised to the tick.
@@ -79,5 +97,4 @@ Priorities are not in the trace. They are used only when supplied with `--prio T
 
 ## Planned, not implemented
 
-- Resource manager `/dev/sentinel` with pulses (PENDING).
 - Dashboard and an evidence-grounded explanation layer (PENDING).

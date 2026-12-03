@@ -200,10 +200,31 @@ The script fetches the files, decodes the six traces with `traceprinter`, runs t
 
 The report also lists the priority range of every thread. With PI, thread 3 (the lock holder) reaches priority 50, the sampler's priority; without PI it stays at 10. That is the priority inheritance itself, seen in the telemetry. Our full report is [bench/REPEATS.md](bench/REPEATS.md); raw data is in `bench/runs/repeats/`.
 
+## Step 12: read the telemetry through a QNX resource manager
+
+`resmgr/` holds a small resource manager that registers the path `/dev/sentinel`. Any process on the guest can then read the latest agent frame with plain `open()` and `read()`, for example `cat`. Build it on the host (bash with the SDP environment) and copy it to the guest like the agent in Step 3, together with `scripts/resmgr_demo.sh` (put both in the directory the HTTP server serves):
+
+```bash
+source ~/qnx800/qnxsdp-env.sh
+cd resmgr && make
+cp build/x86_64/sentinel_resmgr ../scripts/resmgr_demo.sh ../agent/build/x86_64/
+```
+
+Guest (as root, no agent running):
+
+```sh
+cd /tmp
+python3 -c "import urllib.request as u; [u.urlretrieve('http://172.31.1.1:8000/'+n,n) for n in ('sentinel_resmgr','resmgr_demo.sh')]"
+chmod +x sentinel_resmgr
+sh /tmp/resmgr_demo.sh
+```
+
+The demo takes about 15 seconds. Expected, in this order: `ls -l /dev/sentinel` shows a character device (`cr--r--r--`); two `cat /dev/sentinel` calls one second apart return JSON frames whose `seq` differs by about 20 (a frame every 50 ms); after the agent is ended with SIGTERM a read returns `{"v":1,"error":"no frame (agent not connected)"}`; after a new agent starts the resource manager reconnects on its own and reads work again; after the resource manager is ended `/dev/sentinel` is gone. Our run is in [docs/evidence/resmgr-qemu.txt](docs/evidence/resmgr-qemu.txt). While the resource manager runs it is the agent's only TCP client, so the host collector cannot connect to the same agent at the same time.
+
 ## Troubleshooting
 
 - `qcc: command not found`: run `source ~/qnx800/qnxsdp-env.sh` in the same bash shell.
-- `bind/listen: Address already in use` when restarting the agent: the old process is still alive after `kill` (SIGTERM). Find it with `pidin | grep rt_sentinel`, end it with `kill -9` followed by the pid, then start again. Cause not investigated ([docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md)).
+- `bind/listen: Address already in use` when restarting the agent: an agent with no client does not react to `kill` (SIGTERM) and keeps the port. Find it with `pidin | grep rt_sentinel`, end it with `kill -9` followed by the pid, then start again ([docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md)).
 - Host prints `waiting for agent`: check the guest address (`ifconfig vtnet0`), that the agent is running, and the port.
 - The host shows frames from an old collector or none: only one client at a time; stop stale collectors with `pkill -f sentinel_host.py`.
 - Warning that `SCHED_FIFO` failed: run the agent as root on the guest.

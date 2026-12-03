@@ -82,7 +82,7 @@ These agree with the agent's own measurements in [`bench/RESULTS.md`](../../benc
 - The tid-to-role mapping was taken from `pidin` of another run of the same binary and assumed identical.
 - `THMUON_MUTEX` also appears in the traces (544 and 555 lines). Its meaning was not checked against documentation, so no claim uses it.
 - QEMU timing is affected by host scheduling.
-- Observed while testing: after `kill` (SIGTERM) the agent process stayed alive with its main thread in `REPLY` state and still held TCP port 9090; `kill -9` ended it. Cause not investigated.
+- Observed while testing: after `kill` (SIGTERM) the agent process stayed alive with its main thread in `REPLY` state and still held TCP port 9090; `kill -9` ended it. Cause found later (v2.0): the agent had no client and was waiting in `accept()`; see [sigterm-no-client-qemu.txt](sigterm-no-client-qemu.txt).
 
 ## PENDING
 

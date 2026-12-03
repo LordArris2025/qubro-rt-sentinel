@@ -1,0 +1,34 @@
+# /dev/sentinel demo on a QNX 8.0 QEMU guest
+$ uname -a
+QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+$ ls -l /dev/sentinel
+cr--r--r--  1 root root 0,   1 2026-12-03 05:43 /dev/sentinel
+$ cat /dev/sentinel
+{"v":1,"seq":60,"mono_ns":1215591146333,"cycles":3648195026514,"cps":2999650974,"period_us":2000,"tick_us":1000,"stress":false,"pi":false,"n":25,"missed":0,"jitter_us":{"min":0.59,"avg":61.74,"max":290.08},"resp_us":{"avg":0.03,"max":0.04},"sched":{"policy":"FIFO","prio":50},"proc":{"pid":1712168,"threads":2,"utime_ns":60336278,"stime_ns":0},"threads":[{"tid":1,"prio":40,"policy":"FIFO","state":6},{"tid":2,"prio":50,"policy":"FIFO","state":12}]}
+$ cat /dev/sentinel      (1 s later; seq should be about 20 higher)
+{"v":1,"seq":81,"mono_ns":1216641218213,"cycles":3651344877647,"cps":2999650974,"period_us":2000,"tick_us":1000,"stress":false,"pi":false,"n":24,"missed":0,"jitter_us":{"min":2.00,"avg":59.53,"max":141.46},"resp_us":{"avg":0.03,"max":0.04},"sched":{"policy":"FIFO","prio":50},"proc":{"pid":1712168,"threads":2,"utime_ns":75138811,"stime_ns":0},"threads":[{"tid":1,"prio":40,"policy":"FIFO","state":6},{"tid":2,"prio":50,"policy":"FIFO","state":12}]}
+$ pidin | grep sentinel
+ 1712168   1 tmp/rt_sentinel_agent         40f NANOSLEEP                                  
+ 1712168   2 tmp/rt_sentinel_agent         50f NANOSLEEP                                  
+ 1724457   1 tmp/sentinel_resmgr           10r RECEIVE        1                           
+ 1724457   2 tmp/sentinel_resmgr           10r REPLY          81931                       
+--- SIGTERM to the agent (pid 1712168); the resource manager keeps running
+$ pidin | grep rt_sentinel   (empty = the agent ended)
+$ cat /dev/sentinel          (agent gone: no stale frame)
+{"v":1,"error":"no frame (agent not connected)"}
+--- start a new agent
+$ cat /dev/sentinel          (new agent: seq starts again from a small number)
+{"v":1,"seq":62,"mono_ns":1222887125113,"cycles":3670080416458,"cps":2999650974,"period_us":2000,"tick_us":1000,"stress":false,"pi":false,"n":23,"missed":2,"jitter_us":{"min":1.06,"avg":264.64,"max":1866.56},"resp_us":{"avg":0.03,"max":0.04},"sched":{"policy":"FIFO","prio":50},"proc":{"pid":1822760,"threads":2,"utime_ns":60170371,"stime_ns":0},"threads":[{"tid":1,"prio":40,"policy":"FIFO","state":6},{"tid":2,"prio":50,"policy":"FIFO","state":12}]}
+--- SIGTERM to the resource manager (pid 1724457)
+$ ls -l /dev/sentinel
+ls: /dev/sentinel: No such file or directory
+$ pidin | grep sentinel
+ 1822760   1 tmp/rt_sentinel_agent         40f REPLY          81931                       
+ 1822760   2 tmp/rt_sentinel_agent         50f NANOSLEEP                                  
+--- cleanup: kill -9 on the second agent (pid 1822760), which has no client
+$ pidin | grep sentinel
+--- resource manager log
+sentinel_resmgr: /dev/sentinel registered (agent port 9090, pulse code 0)
+sentinel_resmgr: connected to agent on 127.0.0.1:9090
+sentinel_resmgr: agent disconnected, retrying
+sentinel_resmgr: connected to agent on 127.0.0.1:9090

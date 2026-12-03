@@ -12,7 +12,7 @@ A native C agent for QNX SDP 8.0 measures real-time scheduling jitter with `Cloc
 | Toolchain | `qcc`, variant `gcc_ntox86_64` |
 | Host | Linux x86_64 with KVM, Python 3.9+ (standard library only) |
 | License | MIT, see [LICENSE](LICENSE) |
-| Version | v1.6, see [CHANGELOG.md](CHANGELOG.md) |
+| Version | v2.0, see [CHANGELOG.md](CHANGELOG.md) |
 
 ## Documents (reading order)
 
@@ -35,7 +35,7 @@ Status words: **VERIFIED** = observed on a QNX 8.0 guest and the evidence is in 
 | Kernel trace captured and decoded on the QEMU image | VERIFIED | [docs/evidence/TRACE_NOTES.md](docs/evidence/TRACE_NOTES.md) |
 | Clock tick of the guest is 1 ms | VERIFIED | [docs/evidence/tickprobe-qemu.txt](docs/evidence/tickprobe-qemu.txt) |
 | Automatic trace analyzer (`host/analyzer/trace_analyzer.py`): names the blocked thread, the lock holder and the thread that ran meanwhile | VERIFIED | [no PI](docs/evidence/analyzer-nopi-qemu.txt), [PI](docs/evidence/analyzer-pi-qemu.txt), unit tests in `tests/` |
-| Resource manager `/dev/sentinel`, pulses | PENDING | not implemented yet |
+| Resource manager `/dev/sentinel` with pulses (`resmgr/`) | VERIFIED (QEMU) | [docs/evidence/resmgr-qemu.txt](docs/evidence/resmgr-qemu.txt) |
 | Dashboard, AI explanation | PENDING | not implemented yet |
 | Repeated runs (3 per scenario) with spread | VERIFIED (QEMU) | [bench/REPEATS.md](bench/REPEATS.md), raw data in `bench/runs/repeats/` |
 | Priority boost with PI observed | VERIFIED (QEMU) | thread 3 reports priority 10 to 50 with PI and 10 to 10 without ([bench/REPEATS.md](bench/REPEATS.md)); base priorities in [docs/evidence/guest-qemu.txt](docs/evidence/guest-qemu.txt) |
@@ -157,9 +157,24 @@ source ~/qnx800/qnxsdp-env.sh
 python3 scripts/analyze_repeats.py --fetch http://172.31.1.11:8001 --dir /tmp/cap --out bench/REPEATS.md
 ```
 
+**9. Read the telemetry through `/dev/sentinel` (host builds, guest runs).** The resource manager registers `/dev/sentinel`; any process on the guest can then `cat` it and gets the latest frame of the agent.
+
+```bash
+# host
+source ~/qnx800/qnxsdp-env.sh
+cd resmgr && make                        # -> build/x86_64/sentinel_resmgr
+# copy sentinel_resmgr and scripts/resmgr_demo.sh to the guest as in step 4, then on the guest (root):
+sh /tmp/resmgr_demo.sh                   # starts agent + resource manager, reads, ends the agent, restarts it
+cat /dev/sentinel                        # while both run: one JSON frame
+```
+
+While `sentinel_resmgr` runs it is the agent's only TCP client, so the host collector cannot connect to the same agent at the same time. Output of our run: [docs/evidence/resmgr-qemu.txt](docs/evidence/resmgr-qemu.txt).
+
 ## QNX APIs and tools used
 
 In [agent/src/rt_sentinel_agent.c](agent/src/rt_sentinel_agent.c): `ClockCycles()`, `ClockPeriod()`, `SYSPAGE_ENTRY(qtime)`, `SchedGet()`, `pthread_setschedparam()` (`SCHED_FIFO`), `ThreadCtl(_NTO_TCTL_RUNMASK)`, `devctl()` with `DCMD_PROC_INFO` and `DCMD_PROC_TIDSTATUS` on `/proc/self/as`, `pthread_mutexattr_setprotocol()` (`PTHREAD_PRIO_NONE` / `PTHREAD_PRIO_INHERIT`), `clock_nanosleep()`.
+
+In [resmgr/src/sentinel_resmgr.c](resmgr/src/sentinel_resmgr.c): `dispatch_create()`, `resmgr_attach()`, `iofunc_func_init()`, `iofunc_attr_init()`, `iofunc_read_verify()`, `pulse_attach()`, `message_connect()`, `MsgSendPulse()`, `dispatch_block()`, `dispatch_handler()`.
 
 Tools: `qcc`, `mkqnximage`, `tracelogger` (guest), `traceprinter` (host SDP), `pidin`.
 
@@ -167,8 +182,8 @@ Tools: `qcc`, `mkqnximage`, `tracelogger` (guest), `traceprinter` (host SDP), `p
 
 - The sampler thread runs at `SCHED_FIFO` 50 and wakes every `--period-us`. The guest clock tick is 1 ms, so timing below about 1 ms is quantised on this image; the default period is therefore 2 ticks.
 - In stress mode all threads are pinned to CPU 0 so the inversion repeats: low thread (FIFO 10) holds the mutex and needs 3 ms of CPU inside it, the hog (FIFO 30) burns 20 ms, the sampler (FIFO 50) locks the same mutex every period.
-- One host client at a time. A stale `sentinel_host.py` steals the connection (`pkill -f sentinel_host.py`).
-- In one test `kill` (SIGTERM) did not end the agent cleanly; `kill -9` did. Cause not investigated.
+- One host client at a time. A stale `sentinel_host.py` steals the connection (`pkill -f sentinel_host.py`). While `sentinel_resmgr` runs it is that client.
+- `kill` (SIGTERM) does not end an agent that has **no client connected**: its main thread is blocked in the socket call `accept()` (inferred from state `REPLY` on `io-sock`) and the signal does not interrupt it, so it keeps TCP 9090. With a client connected SIGTERM works. `kill -9` always works. Output: [docs/evidence/sigterm-no-client-qemu.txt](docs/evidence/sigterm-no-client-qemu.txt). Not fixed, so that the measured binary stays unchanged.
 - With PI the response is not back at baseline: the sampler still waits for the 3 ms critical section itself. That residual is expected.
 
 ## Repository layout
@@ -177,6 +192,7 @@ Tools: `qcc`, `mkqnximage`, `tracelogger` (guest), `traceprinter` (host SDP), `p
 agent/src/rt_sentinel_agent.c   QNX target agent (C)
 agent/Makefile                  qcc build
 agent/tools/tickprobe.c         clock tick probe
+resmgr/src/sentinel_resmgr.c    /dev/sentinel resource manager (C, QNX)
 host/sentinel_host.py           Python collector (alerts, JSONL log)
 host/analyzer/trace_analyzer.py trace analyzer (traceprinter text -> report)
 tests/                          analyzer unit tests and trace fixtures
@@ -185,6 +201,7 @@ scripts/sync.sh                 commit helper with secret scan
 scripts/doc_check.py            documentation check (links, placeholders, numbers)
 scripts/guest_capture.sh        guest: repeated runs with telemetry and kernel trace
 scripts/analyze_repeats.py      host: decode, analyze, summarize the repeated runs
+scripts/resmgr_demo.sh          guest: end-to-end demo of /dev/sentinel
 bench/RESULTS.md, bench/runs/   measured results and raw telemetry
 bench/REPEATS.md                repeated runs (generated), raw data in bench/runs/repeats/
 docs/evidence/                  traces, probes, diagnostic output, analyzer reports

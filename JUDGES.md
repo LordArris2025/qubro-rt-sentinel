@@ -13,7 +13,7 @@ Status words: **VERIFIED** = observed on a QNX 8.0 guest (or checked in this rep
 
 ## 30-second summary
 
-RT-Sentinel is a developer tool for finding priority inversion on QNX 8.0. A native C agent measures scheduling jitter and response time with `ClockCycles()` and streams JSON frames to a Python host tool. A stress mode reproduces priority inversion on purpose, and `--pi` fixes it with `PTHREAD_PRIO_INHERIT`. A host analyzer then reads the QNX kernel trace (`tracelogger` + `traceprinter`), finds each blocked mutex lock, names the lock holder and the thread that ran meanwhile, and gives a verdict. No AI is used in the tool today (see the criteria table).
+RT-Sentinel is a developer tool for finding priority inversion on QNX 8.0. A native C agent measures scheduling jitter and response time with `ClockCycles()` and streams JSON frames to a Python host tool. A stress mode reproduces priority inversion on purpose, and `--pi` fixes it with `PTHREAD_PRIO_INHERIT`. A host analyzer then reads the QNX kernel trace (`tracelogger` + `traceprinter`), finds each blocked mutex lock, names the lock holder and the thread that ran meanwhile, and gives a verdict. A small QNX resource manager publishes the latest frame at `/dev/sentinel`. No AI is used in the tool today (see the criteria table).
 
 ## What was measured (VERIFIED, QEMU)
 
@@ -52,7 +52,7 @@ Sources: [bench/RESULTS.md](bench/RESULTS.md), [docs/evidence/TRACE_NOTES.md](do
 
 | Criterion | Where to look | Status |
 |---|---|---|
-| Technological Implementation | [agent/src/rt_sentinel_agent.c](agent/src/rt_sentinel_agent.c), [host/analyzer/trace_analyzer.py](host/analyzer/trace_analyzer.py), [docs/QNX_EVIDENCE.md](docs/QNX_EVIDENCE.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Agent, collector and analyzer VERIFIED (QEMU); resource manager PENDING |
+| Technological Implementation | [agent/src/rt_sentinel_agent.c](agent/src/rt_sentinel_agent.c), [resmgr/src/sentinel_resmgr.c](resmgr/src/sentinel_resmgr.c), [host/analyzer/trace_analyzer.py](host/analyzer/trace_analyzer.py), [docs/QNX_EVIDENCE.md](docs/QNX_EVIDENCE.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Agent, collector, analyzer and resource manager VERIFIED (QEMU) |
 | Design | [README.md](README.md), [CODELAB.md](CODELAB.md); the analyzer prints a plain-text report and JSON | VERIFIED (text tools); dashboard PENDING |
 | Potential Impact | A repeatable way to show, with kernel-trace numbers, whether a mutex needs priority inheritance: [CODELAB.md](CODELAB.md) | VERIFIED on QEMU; real hardware NOT MEASURED |
 | Innovation and AI Creativity | The analyzer turns raw kernel events into a holder / hog / verdict report using fixed rules. No AI model is used. An AI explanation layer is planned, not implemented | PENDING |

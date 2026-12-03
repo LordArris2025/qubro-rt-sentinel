@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.0 (2026-12-03)
+- New QNX resource manager `resmgr/src/sentinel_resmgr.c` (build: `cd resmgr && make`). It registers `/dev/sentinel`; `cat /dev/sentinel` returns the latest telemetry frame of the agent. A reader thread takes the frames from the agent's TCP port and tells the dispatch thread with `MsgSendPulse()`. The agent itself is unchanged, so all earlier measurements stay valid.
+- Run on QNX 8.0 (QEMU): `/dev/sentinel` appears as a character device, `seq` rose from 60 to 81 in one second, after the agent ended a read returned an error line instead of a stale frame, the resource manager reconnected to a new agent, and `/dev/sentinel` disappeared when the resource manager ended. Evidence: `docs/evidence/resmgr-qemu.txt` (output of `scripts/resmgr_demo.sh`).
+- Cause of the earlier SIGTERM problem found by test: an agent with no connected client waits in `accept()` and does not react to SIGTERM; with a client it ends. Evidence: `docs/evidence/sigterm-no-client-qemu.txt`. Not fixed.
+- Documentation updated: README (step 9, APIs, limits), `docs/QNX_EVIDENCE.md`, `docs/ARCHITECTURE.md`, `docs/KNOWN_LIMITATIONS.md`, `PRIVACY.md`, `JUDGES.md`, `CODELAB.md` (step 12).
+
 ## v1.6 (2026-12-03)
 - Repeated runs: 3 per scenario (baseline, inversion, PI), each with 5 s of telemetry and a 3 s kernel trace analyzed automatically. New `scripts/guest_capture.sh` (guest) and `scripts/analyze_repeats.py` (host); results in `bench/REPEATS.md`, raw data in `bench/runs/repeats/`.
 - Findings: with PI the lock holder (thread 3) is reported at priority 10 to 50 in all three runs, and at 10 in the inversion runs, so the priority boost is observed. Inversion: 40 to 41 blocked locks per trace, all `PRIORITY_INVERSION`, mean wait 21,860.2 us. PI: 42 to 43, all `BOUNDED_BLOCKING`, mean 3,027.6 us.
