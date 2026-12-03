@@ -12,7 +12,7 @@ A native C agent for QNX SDP 8.0 measures real-time scheduling jitter with `Cloc
 | Toolchain | `qcc`, variant `gcc_ntox86_64` |
 | Host | Linux x86_64 with KVM, Python 3.9+ (standard library only) |
 | License | MIT, see [LICENSE](LICENSE) |
-| Version | v2.3, see [CHANGELOG.md](CHANGELOG.md) |
+| Version | v2.4, see [CHANGELOG.md](CHANGELOG.md) |
 
 ## Documents (reading order)
 

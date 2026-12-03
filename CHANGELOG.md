@@ -1,5 +1,8 @@
 # Changelog
 
+## v2.4 (2026-12-03)
+- Documentation only. Recorded what the two local models answered in `docs/evidence/explain-local-llm.txt`: one reversed the priority-inheritance direction, the other copied the rule-based text. Conclusion kept in the docs: the rule-based text is the authoritative output; the model text is optional and unverified.
+
 ## v2.3 (2026-12-03)
 - `host/explain/explain_trace.py --local`: ask a model served on the same computer (Ollama, default `http://localhost:11434`, default model `nemotron-3-nano:4b`; `--local-model`, `--local-url`). Refuses a non-local address. Falls back when the server rejects the `think` switch.
 - New prompt for both `--local` and `--ai`: the model only rewrites the rule-based text and is told the roles of waiter and holder, after the first test showed two 4B models misstating the facts. Model output is always printed after the rule-based text with a warning.
