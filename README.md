@@ -12,7 +12,7 @@ A native C agent for QNX SDP 8.0 measures real-time scheduling jitter with `Cloc
 | Toolchain | `qcc`, variant `gcc_ntox86_64` |
 | Host | Linux x86_64 with KVM, Python 3.9+ (standard library only) |
 | License | MIT, see [LICENSE](LICENSE) |
-| Version | v2.5, see [CHANGELOG.md](CHANGELOG.md) |
+| Version | v2.6, see [CHANGELOG.md](CHANGELOG.md) |
 
 ## Documents (reading order)
 
@@ -37,7 +37,8 @@ Status words: **VERIFIED** = observed on a QNX 8.0 guest and the evidence is in 
 | Automatic trace analyzer (`host/analyzer/trace_analyzer.py`): names the blocked thread, the lock holder and the thread that ran meanwhile | VERIFIED | [no PI](docs/evidence/analyzer-nopi-qemu.txt), [PI](docs/evidence/analyzer-pi-qemu.txt), unit tests in `tests/` |
 | Resource manager `/dev/sentinel` with pulses (`resmgr/`) | VERIFIED (QEMU) | [docs/evidence/resmgr-qemu.txt](docs/evidence/resmgr-qemu.txt) |
 | Explanation of an analyzer result, rule-based, offline (`host/explain/explain_trace.py`) | VERIFIED (unit tests, trace fixtures) | [docs/evidence/explain-fixtures.txt](docs/evidence/explain-fixtures.txt) |
-| One-file HTML report ("dashboard") generated from the analyzer JSON | VERIFIED (generated from the fixtures; opened by the author in a browser: see evidence) | [docs/evidence/dashboard-sample.html](docs/evidence/dashboard-sample.html) |
+| Live dashboard (`host/dashboard/sentinel_dashboard.py`): real-time chart of response and jitter, green/red status, thread priorities, analyzer report | 8 unit tests and a browser render with generated test frames: VERIFIED; run with the real agent or with real recordings: PENDING | [tests/test_dashboard.py](tests/test_dashboard.py) |
+| Static one-file HTML report generated from the analyzer JSON | VERIFIED (generated from the fixtures; opened by the author in a browser: see evidence) | [docs/evidence/dashboard-sample.html](docs/evidence/dashboard-sample.html) |
 | Optional local-model explanation: `--local` asks a model served on the same computer (Ollama; run with `nemotron-3-nano:4b` and `nemotron-mini:4b`) to rewrite the rule-based text | VERIFIED that it runs (host, GTX 1060 3 GB); answer quality NOT guaranteed | [docs/evidence/explain-local-llm.txt](docs/evidence/explain-local-llm.txt) |
 | Optional Claude API explanation: `--ai` sends a numbers-only summary to the Claude API | NOT MEASURED | request building and response parsing are unit-tested with a fake connection; no live API call has been made by the author |
 | Repeated runs (3 per scenario) with spread | VERIFIED (QEMU) | [bench/REPEATS.md](bench/REPEATS.md), raw data in `bench/runs/repeats/` |
@@ -184,6 +185,16 @@ ANTHROPIC_API_KEY=... python3 host/explain/explain_trace.py result.json --ai   #
 
 The text is produced by fixed rules from the numbers in `result.json`. `--local` and `--ai` are off by default; a model only rewrites the rule-based text and its output is always printed after it with a warning that it can be wrong; it sends only counts, times, thread numbers and priorities (no process ids, no addresses, no trace file) and reads the key from the environment, never from a file. See [PRIVACY.md](PRIVACY.md).
 
+**11. Live dashboard (host).** One page with a real-time chart (logarithmic scale), a green/red status badge, the thread priorities (a range such as 10 to 50 shows a priority boost) and, optionally, the analyzer report with its explanation.
+
+```bash
+python3 host/dashboard/sentinel_dashboard.py --host 172.31.1.11 --report /tmp/r_nopi.json   # live agent
+python3 host/dashboard/sentinel_dashboard.py --replay bench/runs/v13_nopi.jsonl --loop      # recorded frames
+# then open http://127.0.0.1:8080 in a browser
+```
+
+The agent serves one TCP client at a time, so stop `sentinel_host.py` and `sentinel_resmgr` before starting the dashboard on a live agent. The page loads nothing from the network and the server listens on 127.0.0.1 only.
+
 ## QNX APIs and tools used
 
 In [agent/src/rt_sentinel_agent.c](agent/src/rt_sentinel_agent.c): `ClockCycles()`, `ClockPeriod()`, `SYSPAGE_ENTRY(qtime)`, `SchedGet()`, `pthread_setschedparam()` (`SCHED_FIFO`), `ThreadCtl(_NTO_TCTL_RUNMASK)`, `devctl()` with `DCMD_PROC_INFO` and `DCMD_PROC_TIDSTATUS` on `/proc/self/as`, `pthread_mutexattr_setprotocol()` (`PTHREAD_PRIO_NONE` / `PTHREAD_PRIO_INHERIT`), `clock_nanosleep()`.
@@ -210,6 +221,7 @@ resmgr/src/sentinel_resmgr.c    /dev/sentinel resource manager (C, QNX)
 host/sentinel_host.py           Python collector (alerts, JSONL log)
 host/analyzer/trace_analyzer.py trace analyzer (traceprinter text -> report)
 host/explain/explain_trace.py   host: explanation text and HTML report from the analyzer JSON
+host/dashboard/sentinel_dashboard.py  host: live dashboard (stdlib web server, SSE, canvas chart)
 tests/                          analyzer and explain unit tests, trace fixtures
 scripts/verify_env.sh           checks qcc and QEMU/KVM
 scripts/sync.sh                 commit helper with secret scan

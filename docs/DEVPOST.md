@@ -28,7 +28,7 @@ Priority inversion is easy to describe and hard to see. A high-priority thread w
 1. **Agent (C, on QNX).** Runs a 2 ms sampler at priority 50 and measures its response time with `ClockCycles()`. It streams JSON telemetry on TCP 9090. `--stress-test` creates the classic inversion on purpose (low thread holds a mutex, middle thread hogs the CPU, high thread waits); `--pi` creates the mutex with `PTHREAD_PRIO_INHERIT`.
 2. **Kernel trace.** `tracelogger` records the kernel events on the guest; `traceprinter` decodes them on the host.
 3. **Analyzer (Python).** Finds every contended `SYNC_MUTEX_LOCK`, finds the holder, adds up which threads ran while the waiter waited, and gives a verdict: `PRIORITY_INVERSION`, `BOUNDED_BLOCKING`, `INVERSION_CANDIDATE` or `UNKNOWN_HOLDER`.
-4. **Explanation and report.** `explain_trace.py` writes a plain-language explanation from fixed rules (offline) and a one-file HTML report. Optionally a local model (Ollama) or the Claude API can rewrite the text; the rule-based text always stays as the authoritative part.
+4. **Live dashboard, explanation and report.** `sentinel_dashboard.py` serves a web page on the host with a real-time chart of response and jitter, a green/red status badge and the thread priorities (run with the real agent: PENDING). `explain_trace.py` writes a plain-language explanation from fixed rules (offline) and a one-file HTML report. Optionally a local model (Ollama) or the Claude API can rewrite the text; the rule-based text always stays as the authoritative part.
 5. **Resource manager.** `sentinel_resmgr` registers `/dev/sentinel`; `cat /dev/sentinel` returns the latest telemetry frame.
 
 ## Results (VERIFIED, QNX 8.0 under QEMU/KVM)
@@ -64,7 +64,7 @@ The trace shows the mechanism, not just the symptom: in every inversion run a th
 
 ## What is next
 
-Run on real hardware (all numbers here are QEMU numbers); load-test and harden the resource manager; a live view instead of a static HTML report; try a larger model for the explanation.
+Run on real hardware (all numbers here are QEMU numbers); load-test and harden the resource manager; dashboard history and several agents at once; try a larger model for the explanation.
 
 ## Honest limits
 

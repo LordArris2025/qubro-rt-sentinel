@@ -1,5 +1,10 @@
 # Changelog
 
+## v2.6 (2026-12-04)
+- New live dashboard `host/dashboard/sentinel_dashboard.py` (standard library only): reads frames from the agent or from a recorded `.jsonl`, serves one page on 127.0.0.1 with a real-time chart of worst response and worst jitter (logarithmic scale, alert threshold line), a green/red status badge, the thread priorities with priority-boost detection, and the analyzer report with its explanation (`--report`). Server-sent events; the page loads nothing from the network; foreign Host headers are refused.
+- 9 new unit tests (30 in total): alert threshold, bad frames, bounded history, replay, server-sent events, Host check, live TCP source, report loading.
+- Not done by this version: a run with the real agent and with the real recordings (PENDING); the evidence screenshot will be added after that run.
+
 ## v2.5 (2026-12-03)
 - New `docs/DEVPOST.md`: the text for the Devpost form, with the numbers copied from `bench/REPEATS.md` and the limits stated. `JUDGES.md` version line corrected (it still said v1.5).
 
