@@ -58,6 +58,8 @@ Three runs per scenario, mean with min to max (`bench/REPEATS.md`):
 
 A baseline kernel trace (agent without stress, one run, 3 s) was analysed on 2026-12-05: 0 contended locks, so the analyzer raised no false alarm in that run ([evidence](evidence/analyzer-baseline-qemu.txt)). One run only.
 
+A 30-minute run of the agent without stress (QEMU, one run, 2026-12-05): the agent was still running at the end, all 36,000 telemetry frames arrived, 1,513 of 900,000 sampler periods were missed (0.17 %), the worst response was 505.9 us, and the worst jitter was 100.8 ms (at least one stall, cause not investigated). Memory use was not measured ([evidence](evidence/stability-30min-qemu.txt)).
+
 With priority inheritance the telemetry shows the lock holder raised from priority 10 to 50 in all three runs.
 
 ## How we built it

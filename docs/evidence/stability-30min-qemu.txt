@@ -1,0 +1,25 @@
+# 30-minute run, baseline mode (QNX 8.0 under QEMU, 2026-12-05)
+
+Agent without stress (`/tmp/rt_sentinel_agent`, pid 700449) started at 15:05:30 UTC (guest clock).
+A collector on the guest (`/tmp/guest_collect.py 1800`, connected to 127.0.0.1:9090) read telemetry for 1800 s.
+At 15:37:52 UTC the agent was still running:
+
+$ pidin | grep rt_sentinel_agent
+  700449   1 tmp/rt_sentinel_agent         40f REPLY          81931
+  700449   2 tmp/rt_sentinel_agent         50f NANOSLEEP
+
+(In baseline mode the agent has two threads, the emitter and the sampler. The emitter waits in
+accept() after the collector disconnects, which is the REPLY state on the socket server.)
+
+Collector summary, as printed (one line):
+
+{"frames": 36000, "pid": 700449, "stress": false, "pi": false, "resp_max_us": 505.89, "resp_frame_max_mean_us": 0.4730905555555555, "jitter_max_us": 100821.34, "missed_total": 1513, "missed_per_frame": 0.042027777777777775, "periods": 898487, "prio_range": {"1": [40, 40], "2": [50, 50]}}
+
+Read by the author:
+- 36000 frames = 1800 s at one frame per 50 ms: no frame was lost on the link.
+- 898,487 sampler periods measured and 1,513 missed: 1,513 of 900,000 periods, 0.17 %.
+- Worst single response 505.89 us; mean of the per-frame worst response 0.47 us.
+- Worst jitter 100,821.34 us (about 100.8 ms): at least one long stall. The cause was not investigated.
+  QEMU runs on a desktop computer that was not dedicated to the test and its load was not recorded.
+- Memory use was NOT MEASURED. The agent ended normally on kill -9 after the check.
+One run, QEMU only.

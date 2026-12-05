@@ -1,5 +1,8 @@
 # Changelog
 
+## v2.6.7 (2026-12-05)
+- Evidence: 30-minute run of the baseline agent on QNX 8.0 under QEMU, one run (`docs/evidence/stability-30min-qemu.txt`): agent alive at the end, 36,000 frames received, 1,513 of 900,000 periods missed, worst response 505.9 us, worst jitter 100.8 ms (cause not investigated), memory not measured.
+
 ## v2.6.6 (2026-12-05)
 - Evidence: kernel trace of the baseline (agent without stress), 3 s, decoded and analysed: 0 contended locks, no false alarm (`docs/evidence/analyzer-baseline-qemu.txt`). One run. The table cells "not traced" for the baseline in the three-run tables are unchanged, because those tables describe the three repeated runs.
 
