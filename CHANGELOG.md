@@ -1,5 +1,8 @@
 # Changelog
 
+## v2.6.6 (2026-12-05)
+- Evidence: kernel trace of the baseline (agent without stress), 3 s, decoded and analysed: 0 contended locks, no false alarm (`docs/evidence/analyzer-baseline-qemu.txt`). One run. The table cells "not traced" for the baseline in the three-run tables are unchanged, because those tables describe the three repeated runs.
+
 ## v2.6.5 (2026-12-05)
 - Documentation only: a "Related work" section in JUDGES and DEVPOST. It points to the manual System Profiler method in the QNX documentation and says what RT-Sentinel adds (automatic verdict per blocked lock, live dashboard, plain-language explanation, fix check). It states that no claim of being first or unique is made, and that the web check was partial.
 

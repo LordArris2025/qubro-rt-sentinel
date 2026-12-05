@@ -10,7 +10,7 @@ Status words: **VERIFIED** = observed on a QNX 8.0 guest (or checked in this rep
 | Category | Developer Tooling & Host Tools |
 | Bonus entries | Best Codelab / Tutorial ([CODELAB.md](CODELAB.md)); Best use of QNX-specific Technologies ([docs/QNX_EVIDENCE.md](docs/QNX_EVIDENCE.md)) |
 | Platform | QNX SDP 8.0, target OS 8.0.0 `x86pc`, QEMU x86_64 guest, `qcc` variant `gcc_ntox86_64` |
-| Version | v2.6.5, see [CHANGELOG.md](CHANGELOG.md) |
+| Version | v2.6.6, see [CHANGELOG.md](CHANGELOG.md) |
 | Demo video | PENDING |
 
 ## 30-second summary
@@ -26,6 +26,8 @@ Three runs per scenario (2026-12-03, agent v1.2, mean of the runs with min to ma
 | Baseline | 12.3 us (8.6 to 19.4) | not traced |
 | Priority inversion (`--stress-test`) | 25,034.9 us (22,357.6 to 30,346.0) | 40 to 41, all `PRIORITY_INVERSION`; 21,860.2 us |
 | Priority inheritance (`--stress-test --pi`) | 3,124.8 us (3,064.9 to 3,227.8) | 42 to 43, all `BOUNDED_BLOCKING`; 3,027.6 us |
+
+A baseline kernel trace (agent without stress, one run, 3 s) was analysed on 2026-12-05: 0 contended locks, so the analyzer raised no false alarm in that run ([evidence](docs/evidence/analyzer-baseline-qemu.txt)). One run only.
 
 With priority inheritance the telemetry shows the lock holder (thread 3) raised from priority 10 to 50 in all three runs; without it the holder stays at 10.
 

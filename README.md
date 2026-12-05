@@ -14,7 +14,7 @@ A native C agent for QNX SDP 8.0 measures real-time scheduling jitter with `Cloc
 | Toolchain | `qcc`, variant `gcc_ntox86_64` |
 | Host | Linux x86_64 with KVM, Python 3.9+ (standard library only) |
 | License | MIT, see [LICENSE](LICENSE) |
-| Version | v2.6.5, see [CHANGELOG.md](CHANGELOG.md) |
+| Version | v2.6.6, see [CHANGELOG.md](CHANGELOG.md) |
 
 ## Documents (reading order)
 
@@ -68,6 +68,8 @@ Kernel trace of the blocked `SYNC_MUTEX_LOCK` call (first four lock/exit pairs o
 | Baseline | 12.3 us (8.6 to 19.4) | not traced | not traced |
 | Priority inversion (`--stress-test`) | 25,034.9 us (22,357.6 to 30,346.0) | 40 to 41, all `PRIORITY_INVERSION` | 21,860.2 us |
 | With priority inheritance (`--stress-test --pi`) | 3,124.8 us (3,064.9 to 3,227.8) | 42 to 43, all `BOUNDED_BLOCKING` | 3,027.6 us |
+
+A baseline kernel trace (agent without stress, one run, 3 s) was analysed on 2026-12-05: 0 contended locks, so the analyzer raised no false alarm in that run ([evidence](docs/evidence/analyzer-baseline-qemu.txt)). One run only.
 
 In the telemetry of all three PI runs the lock holder (thread 3) reports priority 10 to 50, so the inherited priority is observed; in the inversion runs it stays at 10. The repeated baseline is lower than the first one (12.3 us against 39.7 us) because the method differs (agent v1.2 and a collector on the guest, not TCP to the host); one inversion run reached 30,346.0 us, which its trace does not explain (longest blocked lock 21,384.5 us).
 

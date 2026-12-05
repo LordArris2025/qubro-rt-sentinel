@@ -1,0 +1,22 @@
+# Baseline kernel trace: no false alarm (QNX 8.0 under QEMU, 2026-12-05)
+
+Agent without stress (`/tmp/rt_sentinel_agent`, pid 651297), kernel trace 3 s
+(`tracelogger -s 3 -f /tmp/inv_base_1.kev`, 1,566,247 bytes), decoded with `traceprinter`
+(88,844 lines), then analysed on the host:
+
+$ python3 host/analyzer/trace_analyzer.py /tmp/inv_base_1.txt --pid 651297 --prio 2=50 --max-rows 3
+
+Qubro RT-Sentinel trace analysis
+================================
+
+Summary
+-------
+contended locks : 0
+  PRIORITY_INVERSION   0
+  INVERSION_CANDIDATE  0
+  BOUNDED_BLOCKING     0
+  UNKNOWN_HOLDER       0
+incomplete waits: 0
+
+One run. The agent has no `hog` and no `low` thread in this mode, so no lock is contended; the
+analyzer reported none. The raw `.kev` file is not stored in the repository.

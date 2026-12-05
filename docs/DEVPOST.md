@@ -56,6 +56,8 @@ Three runs per scenario, mean with min to max (`bench/REPEATS.md`):
 | Priority inversion | 25,034.9 us (22,357.6 to 30,346.0) | 40 to 41, all `PRIORITY_INVERSION` | 21,860.2 us |
 | Priority inheritance | 3,124.8 us (3,064.9 to 3,227.8) | 42 to 43, all `BOUNDED_BLOCKING` | 3,027.6 us |
 
+A baseline kernel trace (agent without stress, one run, 3 s) was analysed on 2026-12-05: 0 contended locks, so the analyzer raised no false alarm in that run ([evidence](evidence/analyzer-baseline-qemu.txt)). One run only.
+
 With priority inheritance the telemetry shows the lock holder raised from priority 10 to 50 in all three runs.
 
 ## How we built it
