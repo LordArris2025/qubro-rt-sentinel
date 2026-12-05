@@ -1,5 +1,8 @@
 # Changelog
 
+## v2.6.4 (2026-12-05)
+- Documentation only: README, JUDGES and DEVPOST now open with the real-world context (vehicles, robotics, industrial automation, medical devices depend on deterministic timing) and state that it is background, not a claim of testing in those domains. DEVPOST has a new table "Where to look in the code". JUDGES version row corrected (was v2.5).
+
 ## v2.6.3 (2026-12-05)
 - Evidence: the dashboard was run by the author against the live agent on QNX 8.0 under QEMU in stress mode with priority inheritance ON (`--stress-test --pi`). The page showed link live, worst response 3.04 ms, worst jitter about 2 ms, 14 missed periods in the last second, and thread 3 as "10 to 50 (boosted)". The status badge stays ALERT because 3 ms is above the 1 ms threshold. Screenshots: `docs/evidence/dashboard-live-pi-status.png`, `docs/evidence/dashboard-live-pi-analysis.png`.
 - The analysis panel in the screenshot comes from `--report` built from the recorded excerpt `tests/fixtures/excerpt_pi.txt` (1 contended lock, BOUNDED_BLOCKING, mean wait 3011.5 us), not from a trace taken during the live session. A first attempt showed the report of the run without PI next to the PI-ON pill; it was replaced before the evidence was taken.

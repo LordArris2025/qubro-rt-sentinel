@@ -17,11 +17,13 @@ Status words as everywhere in this repository: **VERIFIED** = observed and the e
 
 ## Short description
 
+Real-time embedded systems in vehicles, robotics, industrial automation and medical devices depend on deterministic timing rather than average throughput. RT-Sentinel is a practical, QEMU-ready workflow for QNX 8.0 developers that connects low-level microkernel signals with fast host-side visualization and plain-language diagnostic guidance: a native agent streams microsecond telemetry to a host dashboard, and the kernel trace explains late responses. (This is background; nothing here was run on a vehicle, robot, industrial controller or medical device. All measurements are QEMU numbers.)
+
 RT-Sentinel finds priority inversion on QNX 8.0. A small C agent measures how late a high-priority thread runs, a kernel trace shows who blocked whom, and a host-side analyzer names the thread that waited, the thread that held the lock, and the thread that ran in between. It then explains the result in plain language and shows that `PTHREAD_PRIO_INHERIT` removes the problem.
 
 ## Inspiration
 
-Priority inversion is easy to describe and hard to see. A high-priority thread waits for a mutex held by a low-priority thread, a middle-priority thread keeps the CPU, and the high-priority thread misses its deadline. On a real system the symptom is only "sometimes late". We wanted a tool that shows the cause from the kernel's own event trace instead of from guesswork.
+In vehicles, robots, factory controllers and medical devices, a deadline missed once in a while can matter more than a good average. Jitter and priority inversion are the usual suspects, and on a real system the symptom is only "sometimes late". Priority inversion is easy to describe and hard to see. A high-priority thread waits for a mutex held by a low-priority thread, a middle-priority thread keeps the CPU, and the high-priority thread misses its deadline. On a real system the symptom is only "sometimes late". We wanted a tool that shows the cause from the kernel's own event trace instead of from guesswork.
 
 ## What it does
 
@@ -30,6 +32,19 @@ Priority inversion is easy to describe and hard to see. A high-priority thread w
 3. **Analyzer (Python).** Finds every contended `SYNC_MUTEX_LOCK`, finds the holder, adds up which threads ran while the waiter waited, and gives a verdict: `PRIORITY_INVERSION`, `BOUNDED_BLOCKING`, `INVERSION_CANDIDATE` or `UNKNOWN_HOLDER`.
 4. **Live dashboard, explanation and report.** `sentinel_dashboard.py` serves a web page on the host with a real-time chart of response and jitter, a green/red status badge and the thread priorities (replay of recorded frames: VERIFIED; run against the live agent on QNX with priority inheritance ON, one session: VERIFIED; no long run). `explain_trace.py` writes a plain-language explanation from fixed rules (offline) and a one-file HTML report. Optionally a local model (Ollama) or the Claude API can rewrite the text; the rule-based text always stays as the authoritative part.
 5. **Resource manager.** `sentinel_resmgr` registers `/dev/sentinel`; `cat /dev/sentinel` returns the latest telemetry frame.
+
+## Where to look in the code
+
+| What | File and function |
+|---|---|
+| Timing measurement (`ClockCycles()`), 2 ms sampler, priority 50 | `agent/src/rt_sentinel_agent.c`, `sampler_thread()` |
+| Telemetry frame (JSON, every 50 ms, TCP 9090) | same file, `build_frame()` and the emitter loop in `main()` |
+| Inversion on purpose: low holder, middle hog | same file, `low_thread()`, `hog_thread()` |
+| The fix, `PTHREAD_PRIO_INHERIT` | same file, option `--pi` |
+| Resource manager `/dev/sentinel` | `resmgr/src/sentinel_resmgr.c`, `io_read()`, `on_pulse()` |
+| Trace parsing and verdicts | `host/analyzer/trace_analyzer.py`, `parse_trace()`, `analyze()` |
+| Plain-language explanation | `host/explain/explain_trace.py`, `rule_based()` |
+| Live host dashboard | `host/dashboard/sentinel_dashboard.py` |
 
 ## Results (VERIFIED, QNX 8.0 under QEMU/KVM)
 

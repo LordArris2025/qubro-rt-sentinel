@@ -1,5 +1,7 @@
 # Qubro RT-Sentinel: one page for judges and reviewers
 
+Why this matters: Real-time embedded systems used in vehicles, robotics, industrial automation and medical devices depend on deterministic timing, not on average throughput alone: a task that is usually fast but sometimes very late is a defect. This is general background for why timing tools matter. RT-Sentinel has not been run on any vehicle, robot, industrial controller or medical device; everything measured here comes from a QNX 8.0 guest under QEMU. RT-Sentinel gives a QNX developer a practical, QEMU-ready workflow: microsecond telemetry from a small native agent, a live host dashboard, the kernel trace that shows who blocked whom, and a plain-language explanation of the result.
+
 Status words: **VERIFIED** = observed on a QNX 8.0 guest (or checked in this repository) and the evidence is stored here. **PENDING** = not done yet. **NOT MEASURED** = deliberately not claimed. All timing numbers are QEMU numbers, not hardware numbers.
 
 | | |
@@ -8,7 +10,7 @@ Status words: **VERIFIED** = observed on a QNX 8.0 guest (or checked in this rep
 | Category | Developer Tooling & Host Tools |
 | Bonus entries | Best Codelab / Tutorial ([CODELAB.md](CODELAB.md)); Best use of QNX-specific Technologies ([docs/QNX_EVIDENCE.md](docs/QNX_EVIDENCE.md)) |
 | Platform | QNX SDP 8.0, target OS 8.0.0 `x86pc`, QEMU x86_64 guest, `qcc` variant `gcc_ntox86_64` |
-| Version | v2.5, see [CHANGELOG.md](CHANGELOG.md) |
+| Version | v2.6.4, see [CHANGELOG.md](CHANGELOG.md) |
 | Demo video | PENDING |
 
 ## 30-second summary

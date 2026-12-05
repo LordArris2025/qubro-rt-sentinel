@@ -2,6 +2,8 @@
 
 **Find and fix priority inversion on QNX 8.0, with numbers from the kernel trace.**
 
+Real-time embedded systems used in vehicles, robotics, industrial automation and medical devices depend on deterministic timing, not on average throughput alone: a task that is usually fast but sometimes very late is a defect. This is general background for why timing tools matter. RT-Sentinel has not been run on any vehicle, robot, industrial controller or medical device; everything measured here comes from a QNX 8.0 guest under QEMU.
+
 A native C agent for QNX SDP 8.0 measures real-time scheduling jitter with `ClockCycles()` and streams it to a Python host tool. A stress mode reproduces priority inversion on purpose, and `--pi` applies the fix (`PTHREAD_PRIO_INHERIT`). The QNX kernel trace (`tracelogger` + `traceprinter`) shows the same event from the kernel's side.
 
 | | |
@@ -12,7 +14,7 @@ A native C agent for QNX SDP 8.0 measures real-time scheduling jitter with `Cloc
 | Toolchain | `qcc`, variant `gcc_ntox86_64` |
 | Host | Linux x86_64 with KVM, Python 3.9+ (standard library only) |
 | License | MIT, see [LICENSE](LICENSE) |
-| Version | v2.6.3, see [CHANGELOG.md](CHANGELOG.md) |
+| Version | v2.6.4, see [CHANGELOG.md](CHANGELOG.md) |
 
 ## Documents (reading order)
 
