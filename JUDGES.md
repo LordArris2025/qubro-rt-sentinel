@@ -10,7 +10,7 @@ Status words: **VERIFIED** = observed on a QNX 8.0 guest (or checked in this rep
 | Category | Developer Tooling & Host Tools |
 | Bonus entries | Best Codelab / Tutorial ([CODELAB.md](CODELAB.md)); Best use of QNX-specific Technologies ([docs/QNX_EVIDENCE.md](docs/QNX_EVIDENCE.md)) |
 | Platform | QNX SDP 8.0, target OS 8.0.0 `x86pc`, QEMU x86_64 guest, `qcc` variant `gcc_ntox86_64` |
-| Version | v2.6.4, see [CHANGELOG.md](CHANGELOG.md) |
+| Version | v2.6.5, see [CHANGELOG.md](CHANGELOG.md) |
 | Demo video | PENDING |
 
 ## 30-second summary
@@ -58,6 +58,10 @@ Sources: [bench/RESULTS.md](bench/RESULTS.md), [docs/evidence/TRACE_NOTES.md](do
 | Design | [README.md](README.md), [CODELAB.md](CODELAB.md); the analyzer prints a plain-text report and JSON | VERIFIED (text tools, static HTML report); live dashboard: 9 unit tests and a browser run on the recorded frames VERIFIED ([screenshot](docs/evidence/dashboard-replay-v13_nopi.png)), run against the live agent with priority inheritance ON VERIFIED ([live PI status](docs/evidence/dashboard-live-pi-status.png), [live PI analysis](docs/evidence/dashboard-live-pi-analysis.png)) |
 | Potential Impact | A repeatable way to show, with kernel-trace numbers, whether a mutex needs priority inheritance: [CODELAB.md](CODELAB.md) | VERIFIED on QEMU; real hardware NOT MEASURED |
 | Innovation and AI Creativity | The analyzer turns raw kernel events into a holder / hog / verdict report using fixed rules; `host/explain/explain_trace.py` turns that report into plain-language text and a one-file HTML report (VERIFIED on fixtures). An optional `--ai` mode sends a numbers-only summary to the Claude API; its request and parsing are unit-tested with a fake connection, a live call is NOT MEASURED. `--local` uses a model on the same computer (Nemotron 4B models run by the author; evidence in `docs/evidence/explain-local-llm.txt`); small models can misstate facts, so their text is shown after the rule-based text with a warning | VERIFIED (rule-based part; local model runs); NOT MEASURED (Claude API call) |
+
+## Related work
+
+QNX documents a manual way to find priority inversion with the IDE System Profiler: find the slow time window, zoom the timeline, read the thread states (for example Semaphore Blocked) and step through the event log ([Detecting priority inversion, QNX SDP 8.0](https://qnx.com/developers/docs/8.0/com.qnx.doc.ide.userguide/topic/detecting_priority_inversion.html)). RT-Sentinel automates that reading for mutexes: it takes the kernel trace and reports, for every blocked lock, the waiter, the holder, the threads that ran in between and a verdict, with live telemetry and a dashboard, and it checks the fix with `PTHREAD_PRIO_INHERIT`. It does not replace the System Profiler. We do not claim that no other tool or project does something similar; this was checked on the web on 2026-12-05 and only partly (QNX documentation and a few hackathon pages).
 
 ## How to reproduce
 

@@ -77,6 +77,10 @@ Host: Manjaro Linux with QNX SDP 8.0; the agent and the resource manager are bui
 
 The trace shows the mechanism, not just the symptom: in every inversion run a third thread ran for most of the wait, and with inheritance the same lock was held for about one critical section. Small local language models (4B parameters) can restate such a result but can also reverse its meaning, so the rule-based text stays authoritative.
 
+## Related work
+
+QNX documents a manual way to find priority inversion with the IDE System Profiler: find the slow time window, zoom the timeline, read the thread states (for example Semaphore Blocked) and step through the event log ([Detecting priority inversion, QNX SDP 8.0](https://qnx.com/developers/docs/8.0/com.qnx.doc.ide.userguide/topic/detecting_priority_inversion.html)). RT-Sentinel automates that reading for mutexes: it takes the kernel trace and reports, for every blocked lock, the waiter, the holder, the threads that ran in between and a verdict, with live telemetry and a dashboard, and it checks the fix with `PTHREAD_PRIO_INHERIT`. It does not replace the System Profiler. We do not claim that no other tool or project does something similar; this was checked on the web on 2026-12-05 and only partly (QNX documentation and a few hackathon pages).
+
 ## What is next
 
 Run on real hardware (all numbers here are QEMU numbers); load-test and harden the resource manager; dashboard history and several agents at once; try a larger model for the explanation.

@@ -1,5 +1,8 @@
 # Changelog
 
+## v2.6.5 (2026-12-05)
+- Documentation only: a "Related work" section in JUDGES and DEVPOST. It points to the manual System Profiler method in the QNX documentation and says what RT-Sentinel adds (automatic verdict per blocked lock, live dashboard, plain-language explanation, fix check). It states that no claim of being first or unique is made, and that the web check was partial.
+
 ## v2.6.4 (2026-12-05)
 - Documentation only: README, JUDGES and DEVPOST now open with the real-world context (vehicles, robotics, industrial automation, medical devices depend on deterministic timing) and state that it is background, not a claim of testing in those domains. DEVPOST has a new table "Where to look in the code". JUDGES version row corrected (was v2.5).
 
