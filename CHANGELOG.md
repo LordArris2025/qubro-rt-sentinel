@@ -1,5 +1,10 @@
 # Changelog
 
+## v2.6.3 (2026-12-05)
+- Evidence: the dashboard was run by the author against the live agent on QNX 8.0 under QEMU in stress mode with priority inheritance ON (`--stress-test --pi`). The page showed link live, worst response 3.04 ms, worst jitter about 2 ms, 14 missed periods in the last second, and thread 3 as "10 to 50 (boosted)". The status badge stays ALERT because 3 ms is above the 1 ms threshold. Screenshots: `docs/evidence/dashboard-live-pi-status.png`, `docs/evidence/dashboard-live-pi-analysis.png`.
+- The analysis panel in the screenshot comes from `--report` built from the recorded excerpt `tests/fixtures/excerpt_pi.txt` (1 contended lock, BOUNDED_BLOCKING, mean wait 3011.5 us), not from a trace taken during the live session. A first attempt showed the report of the run without PI next to the PI-ON pill; it was replaced before the evidence was taken.
+- One session only. No long-run test.
+
 ## v2.6.2 (2026-12-05)
 - Dashboard: the status badge, the worst response, the worst jitter and the missed periods now cover the last second (20 frames) instead of the last frame. Run against the live agent in stress mode, the single-frame values flickered between ALERT and OK because some 50 ms frames contain no blocked lock. The chart still shows every frame.
 - The dashboard was run by the author against the live agent on QNX 8.0 under QEMU (stress test without PI): link live, ALERT, worst response about 21 ms, thread 3 constant at priority 10. The run with priority inheritance and the evidence screenshot follow in the next version.
