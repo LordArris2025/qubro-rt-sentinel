@@ -12,7 +12,7 @@ A native C agent for QNX SDP 8.0 measures real-time scheduling jitter with `Cloc
 | Toolchain | `qcc`, variant `gcc_ntox86_64` |
 | Host | Linux x86_64 with KVM, Python 3.9+ (standard library only) |
 | License | MIT, see [LICENSE](LICENSE) |
-| Version | v2.6, see [CHANGELOG.md](CHANGELOG.md) |
+| Version | v2.6.1, see [CHANGELOG.md](CHANGELOG.md) |
 
 ## Documents (reading order)
 
@@ -37,7 +37,7 @@ Status words: **VERIFIED** = observed on a QNX 8.0 guest and the evidence is in 
 | Automatic trace analyzer (`host/analyzer/trace_analyzer.py`): names the blocked thread, the lock holder and the thread that ran meanwhile | VERIFIED | [no PI](docs/evidence/analyzer-nopi-qemu.txt), [PI](docs/evidence/analyzer-pi-qemu.txt), unit tests in `tests/` |
 | Resource manager `/dev/sentinel` with pulses (`resmgr/`) | VERIFIED (QEMU) | [docs/evidence/resmgr-qemu.txt](docs/evidence/resmgr-qemu.txt) |
 | Explanation of an analyzer result, rule-based, offline (`host/explain/explain_trace.py`) | VERIFIED (unit tests, trace fixtures) | [docs/evidence/explain-fixtures.txt](docs/evidence/explain-fixtures.txt) |
-| Live dashboard (`host/dashboard/sentinel_dashboard.py`): real-time chart of response and jitter, green/red status, thread priorities, analyzer report | 8 unit tests and a browser render with generated test frames: VERIFIED; run with the real agent or with real recordings: PENDING | [tests/test_dashboard.py](tests/test_dashboard.py) |
+| Live dashboard (`host/dashboard/sentinel_dashboard.py`): real-time chart of response and jitter, green/red status, thread priorities, analyzer report | 9 unit tests: VERIFIED; replay of the recorded frames of the stress run without PI (`bench/runs/v13_nopi.jsonl`) in a browser: VERIFIED; run against the live agent: PENDING | [screenshot](docs/evidence/dashboard-replay-v13_nopi.png), [tests/test_dashboard.py](tests/test_dashboard.py) |
 | Static one-file HTML report generated from the analyzer JSON | VERIFIED (generated from the fixtures; opened by the author in a browser: see evidence) | [docs/evidence/dashboard-sample.html](docs/evidence/dashboard-sample.html) |
 | Optional local-model explanation: `--local` asks a model served on the same computer (Ollama; run with `nemotron-3-nano:4b` and `nemotron-mini:4b`) to rewrite the rule-based text | VERIFIED that it runs (host, GTX 1060 3 GB); answer quality NOT guaranteed | [docs/evidence/explain-local-llm.txt](docs/evidence/explain-local-llm.txt) |
 | Optional Claude API explanation: `--ai` sends a numbers-only summary to the Claude API | NOT MEASURED | request building and response parsing are unit-tested with a fake connection; no live API call has been made by the author |

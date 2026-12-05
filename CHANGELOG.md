@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.6.1 (2026-12-05)
+- The dashboard was started by the author with `--replay bench/runs/v13_nopi.jsonl` (recorded frames of the stress run without priority inheritance) and shown in Chrome: status ALERT, worst response 21.1 ms, 208 of 300 frames above the 1 ms threshold, priority inheritance OFF, thread 3 constant at priority 10. Screenshot: `docs/evidence/dashboard-replay-v13_nopi.png`. Run against the live agent is still PENDING.
+- Fixed the README row that said 8 dashboard tests; there are 9.
+
 ## v2.6 (2026-12-04)
 - New live dashboard `host/dashboard/sentinel_dashboard.py` (standard library only): reads frames from the agent or from a recorded `.jsonl`, serves one page on 127.0.0.1 with a real-time chart of worst response and worst jitter (logarithmic scale, alert threshold line), a green/red status badge, the thread priorities with priority-boost detection, and the analyzer report with its explanation (`--report`). Server-sent events; the page loads nothing from the network; foreign Host headers are refused.
 - 9 new unit tests (30 in total): alert threshold, bad frames, bounded history, replay, server-sent events, Host check, live TCP source, report loading.
