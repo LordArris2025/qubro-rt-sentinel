@@ -10,7 +10,7 @@ Status words: **VERIFIED** = observed on a QNX 8.0 guest (or checked in this rep
 | Category | Developer Tooling & Host Tools |
 | Bonus entries | Best Codelab / Tutorial ([CODELAB.md](CODELAB.md)); Best use of QNX-specific Technologies ([docs/QNX_EVIDENCE.md](docs/QNX_EVIDENCE.md)) |
 | Platform | QNX SDP 8.0, target OS 8.0.0 `x86pc`, QEMU x86_64 guest, `qcc` variant `gcc_ntox86_64` |
-| Version | v2.6.7, see [CHANGELOG.md](CHANGELOG.md) |
+| Version | v2.6.8, see [CHANGELOG.md](CHANGELOG.md) |
 | Demo video | PENDING |
 
 ## 30-second summary
@@ -61,7 +61,7 @@ Sources: [bench/RESULTS.md](bench/RESULTS.md), [docs/evidence/TRACE_NOTES.md](do
 | Technological Implementation | [agent/src/rt_sentinel_agent.c](agent/src/rt_sentinel_agent.c), [resmgr/src/sentinel_resmgr.c](resmgr/src/sentinel_resmgr.c), [host/analyzer/trace_analyzer.py](host/analyzer/trace_analyzer.py), [docs/QNX_EVIDENCE.md](docs/QNX_EVIDENCE.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Agent, collector, analyzer and resource manager VERIFIED (QEMU) |
 | Design | [README.md](README.md), [CODELAB.md](CODELAB.md); the analyzer prints a plain-text report and JSON | VERIFIED (text tools, static HTML report); live dashboard: 9 unit tests and a browser run on the recorded frames VERIFIED ([screenshot](docs/evidence/dashboard-replay-v13_nopi.png)), run against the live agent with priority inheritance ON VERIFIED ([live PI status](docs/evidence/dashboard-live-pi-status.png), [live PI analysis](docs/evidence/dashboard-live-pi-analysis.png)) |
 | Potential Impact | A repeatable way to show, with kernel-trace numbers, whether a mutex needs priority inheritance: [CODELAB.md](CODELAB.md) | VERIFIED on QEMU; real hardware NOT MEASURED |
-| Innovation and AI Creativity | The analyzer turns raw kernel events into a holder / hog / verdict report using fixed rules; `host/explain/explain_trace.py` turns that report into plain-language text and a one-file HTML report (VERIFIED on fixtures). An optional `--ai` mode sends a numbers-only summary to the Claude API; its request and parsing are unit-tested with a fake connection, a live call is NOT MEASURED. `--local` uses a model on the same computer (Nemotron 4B models run by the author; evidence in `docs/evidence/explain-local-llm.txt`); small models can misstate facts, so their text is shown after the rule-based text with a warning | VERIFIED (rule-based part; local model runs); NOT MEASURED (Claude API call) |
+| Innovation and AI Creativity | The analyzer turns raw kernel events into a holder / hog / verdict report using fixed rules; `host/explain/explain_trace.py` turns that report into plain-language text and a one-file HTML report (VERIFIED on fixtures). An optional `--remote` mode sends a numbers-only summary to the Meta Model API (Muse Spark 1.3); one live call (2026-12-06, one input) returned a correct rewrite (`docs/evidence/explain-remote-muse-spark.txt`); request and parsing are also unit-tested with a fake connection. `--local` uses a model on the same computer (Nemotron 4B models run by the author; evidence in `docs/evidence/explain-local-llm.txt`); small models can misstate facts, so their text is shown after the rule-based text with a warning | VERIFIED (rule-based part; local model runs); VERIFIED (remote model call, one run) |
 
 ## Related work
 

@@ -1,0 +1,20 @@
+Live run of the optional --remote explanation (Meta Model API, model muse-spark-1.3)
+Date: 2026-12-06, host: Manjaro Linux, Python 3.13 (conda). One run, one input. No key is recorded here.
+Input: tests/fixtures/excerpt_nopi.txt analysed with
+  python3 host/analyzer/trace_analyzer.py tests/fixtures/excerpt_nopi.txt --pid 761885 --prio 2=50 --prio 3=10 --prio 4=30 --json /tmp/t.json
+Command:
+  META_API_KEY=(set in the environment) python3 host/explain/explain_trace.py /tmp/t.json --remote
+
+Output of the remote model block (the rule-based text printed before it is the authoritative text):
+--- Remote model explanation (muse-spark-1.3, summary numbers only) ---
+Found 1 contended mutex lock: mean wait 21069.8 us, longest wait 21069.8 us.
+1 is PRIORITY_INVERSION: high-priority waiter tid 2 waited for a lock held by lower-priority holder tid 3, while a middle thread used the CPU.
+Worst case: tid 4 (prio 30, between holder 10 and waiter 50) ran 85% of the window.
+Fix on QNX: create the mutex with pthread_mutexattr_setprotocol(..., PTHREAD_PRIO_INHERIT) so holder runs at waiter's priority. Re-trace to confirm.
+(Model output: it can be wrong. The rule-based text above is the authoritative part.)
+
+Read by the author: all numbers and thread numbers match the rule-based text; waiter and holder are not swapped.
+Not shown by this test: repeatability (one run), other inputs, other models, cost, latency.
+Notes from setting up: the first attempt (max_completion_tokens 1500) returned an empty answer because the model spends
+tokens on reasoning first (826 of 842 tokens on a 5-word request); the request now uses reasoning_effort low and 4000 tokens.
+On the author's conda Python the TLS check failed until SSL_CERT_FILE pointed to the system certificate bundle; verification was not disabled.

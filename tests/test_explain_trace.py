@@ -57,12 +57,16 @@ class T(unittest.TestCase):
             def __exit__(s, *a): pass
 
         def opener(req, timeout):
-            seen["key"] = req.get_header("X-api-key")
+            seen["key"] = req.get_header("Authorization")
             seen["url"] = req.full_url
-            return R(json.dumps({"content": [{"type": "text", "text": " hello "}]}).encode())
+            seen["body"] = json.loads(req.data)
+            return R(json.dumps({"choices": [{"message": {"content": " hello "}}]}).encode())
         self.assertEqual(ex.call_api(sample(), "k123", opener=opener), "hello")
-        self.assertEqual(seen["key"], "k123")
-        self.assertTrue(seen["url"].startswith("https://api.anthropic.com/"))
+        self.assertEqual(seen["key"], "Bearer k123")
+        self.assertTrue(seen["url"].startswith("https://api.meta.ai/"))
+        self.assertEqual(seen["body"]["model"], "muse-spark-1.3")
+        with self.assertRaises(ValueError):
+            ex.call_api(sample(), "k", opener=opener, url="http://example.com/x")
 
     def test_local_call_fake_opener_and_think_fallback(self):
         import urllib.error
@@ -103,12 +107,12 @@ class T(unittest.TestCase):
         self.assertIn("&lt;b&gt;x", h)
         self.assertIn("<!doctype html>", h)
 
-    def test_main_writes_html_and_skips_ai_without_key(self):
+    def test_main_writes_html_and_skips_remote_without_key(self):
         with tempfile.TemporaryDirectory() as d:
             j, h = os.path.join(d, "a.json"), os.path.join(d, "a.html")
             json.dump(sample(), open(j, "w"))
-            os.environ.pop("ANTHROPIC_API_KEY", None)
-            self.assertEqual(ex.main([j, "--html", h, "--ai"]), 0)
+            os.environ.pop("META_API_KEY", None)
+            self.assertEqual(ex.main([j, "--html", h, "--remote"]), 0)
             self.assertTrue(os.path.getsize(h) > 500)
 
     def test_bad_file(self):

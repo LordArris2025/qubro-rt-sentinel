@@ -14,7 +14,7 @@ A native C agent for QNX SDP 8.0 measures real-time scheduling jitter with `Cloc
 | Toolchain | `qcc`, variant `gcc_ntox86_64` |
 | Host | Linux x86_64 with KVM, Python 3.9+ (standard library only) |
 | License | MIT, see [LICENSE](LICENSE) |
-| Version | v2.6.7, see [CHANGELOG.md](CHANGELOG.md) |
+| Version | v2.6.8, see [CHANGELOG.md](CHANGELOG.md) |
 
 ## Documents (reading order)
 
@@ -42,7 +42,7 @@ Status words: **VERIFIED** = observed on a QNX 8.0 guest and the evidence is in 
 | Live dashboard (`host/dashboard/sentinel_dashboard.py`): real-time chart of response and jitter, green/red status, thread priorities, analyzer report | 9 unit tests: VERIFIED; replay of the recorded frames of the stress run without PI (`bench/runs/v13_nopi.jsonl`) in a browser: VERIFIED; run against the live agent on QNX 8.0 in stress mode with priority inheritance ON (one session by the author): VERIFIED | [replay screenshot](docs/evidence/dashboard-replay-v13_nopi.png), [live PI status](docs/evidence/dashboard-live-pi-status.png), [live PI analysis](docs/evidence/dashboard-live-pi-analysis.png), [tests/test_dashboard.py](tests/test_dashboard.py) |
 | Static one-file HTML report generated from the analyzer JSON | VERIFIED (generated from the fixtures; opened by the author in a browser: see evidence) | [docs/evidence/dashboard-sample.html](docs/evidence/dashboard-sample.html) |
 | Optional local-model explanation: `--local` asks a model served on the same computer (Ollama; run with `nemotron-3-nano:4b` and `nemotron-mini:4b`) to rewrite the rule-based text | VERIFIED that it runs (host, GTX 1060 3 GB); answer quality NOT guaranteed | [docs/evidence/explain-local-llm.txt](docs/evidence/explain-local-llm.txt) |
-| Optional Claude API explanation: `--ai` sends a numbers-only summary to the Claude API | NOT MEASURED | request building and response parsing are unit-tested with a fake connection; no live API call has been made by the author |
+| Optional remote-model explanation: `--remote` sends a numbers-only summary to the Meta Model API (Muse Spark 1.3) | VERIFIED (one run, one input) | one live call on 2026-12-06 returned a correct rewrite, see `docs/evidence/explain-remote-muse-spark.txt`; request and parsing are also unit-tested with a fake connection |
 | Repeated runs (3 per scenario) with spread | VERIFIED (QEMU) | [bench/REPEATS.md](bench/REPEATS.md), raw data in `bench/runs/repeats/` |
 | Priority boost with PI observed | VERIFIED (QEMU) | thread 3 reports priority 10 to 50 with PI and 10 to 10 without ([bench/REPEATS.md](bench/REPEATS.md)); base priorities in [docs/evidence/guest-qemu.txt](docs/evidence/guest-qemu.txt) |
 | Public repository, demo video | PENDING | the repository is made public just before submission |
@@ -186,10 +186,10 @@ While `sentinel_resmgr` runs it is the agent's only TCP client, so the host coll
 python3 host/analyzer/trace_analyzer.py trace.txt --prio 1=40 --prio 2=50 --prio 3=10 --prio 4=30 --json result.json
 python3 host/explain/explain_trace.py result.json --html report.html     # offline, rule-based
 python3 host/explain/explain_trace.py result.json --local --local-model nemotron-3-nano:4b   # optional, local Ollama, nothing leaves the computer
-ANTHROPIC_API_KEY=... python3 host/explain/explain_trace.py result.json --ai   # optional, sends a numbers-only summary to the Claude API
+META_API_KEY=... python3 host/explain/explain_trace.py result.json --remote   # optional, sends a numbers-only summary to the Meta Model API
 ```
 
-The text is produced by fixed rules from the numbers in `result.json`. `--local` and `--ai` are off by default; a model only rewrites the rule-based text and its output is always printed after it with a warning that it can be wrong; it sends only counts, times, thread numbers and priorities (no process ids, no addresses, no trace file) and reads the key from the environment, never from a file. See [PRIVACY.md](PRIVACY.md).
+The text is produced by fixed rules from the numbers in `result.json`. `--local` and `--remote` are off by default; a model only rewrites the rule-based text and its output is always printed after it with a warning that it can be wrong; it sends only counts, times, thread numbers and priorities (no process ids, no addresses, no trace file) and reads the key from the environment, never from a file. See [PRIVACY.md](PRIVACY.md).
 
 **11. Live dashboard (host).** One page with a real-time chart (logarithmic scale), a green/red status badge, the thread priorities (a range such as 10 to 50 shows a priority boost) and, optionally, the analyzer report with its explanation.
 
@@ -246,7 +246,7 @@ CHANGELOG.md
 
 ## AI assistance disclosure
 
-This project was developed with Claude (Anthropic) as a coding and documentation assistant. Builds, measurements and kernel traces were run by the author on QNX. By default the tool calls no AI model; the optional `--ai` flag of `host/explain/explain_trace.py` calls the Claude API (see [PRIVACY.md](PRIVACY.md)). Details in [THIRD_PARTY.md](THIRD_PARTY.md).
+This project was developed with Claude (Anthropic) as a coding and documentation assistant. Builds, measurements and kernel traces were run by the author on QNX. By default the tool calls no AI model; the optional `--remote` flag of `host/explain/explain_trace.py` calls the Meta Model API (see [PRIVACY.md](PRIVACY.md)). Details in [THIRD_PARTY.md](THIRD_PARTY.md).
 
 ## License and trademarks
 

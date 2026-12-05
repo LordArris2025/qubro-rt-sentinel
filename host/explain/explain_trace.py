@@ -2,8 +2,9 @@
 """Explain the result of trace_analyzer.py (its --json file) and write a one-file HTML dashboard.
 
 Default: a rule-based explanation built only from the numbers in the analyzer JSON (no network).
-Optional --ai: send ONLY the summary below to the Claude API and print its answer next to the
-rule-based text. The key is read from the environment variable ANTHROPIC_API_KEY, never from a file.
+Optional --remote: send ONLY the summary below to the Meta Model API (Muse Spark 1.3, OpenAI-style
+chat completions) and print its answer next to the rule-based text. The key is read from the environment
+variable META_API_KEY, never from a file.
 Optional --local: send the same summary to a model served on this computer (Ollama, default
 http://localhost:11434). Nothing leaves the machine if the address is local. A model only rewrites the
 rule-based text in plain words; the rule-based text stays the authoritative part of the output.
@@ -18,8 +19,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-API_URL = "https://api.anthropic.com/v1/messages"
-DEFAULT_MODEL = "claude-sonnet-5-5"
+API_URL = "https://api.meta.ai/v1/chat/completions"
+DEFAULT_MODEL = "muse-spark-1.3"   # not the "-contributor" id: that one lets the provider train on prompts
 DEFAULT_LOCAL_MODEL = "nemotron-3-nano:4b"
 DEFAULT_LOCAL_URL = "http://localhost:11434"
 AI_NOTE = "Model output: it can be wrong. The rule-based text above is the authoritative part."
@@ -35,7 +36,7 @@ def load(path):
 
 
 def facts(data):
-    """The only data that may leave the machine with --ai: counts and times, no pids, no addresses."""
+    """The only data that may leave the machine with --remote: counts and times, no pids, no addresses."""
     s = data["summary"]
     locks = data["locks"]
     worst = max(locks, key=lambda l: l["blocked_us"]) if locks else None
@@ -104,7 +105,8 @@ def build_prompt(data):
 
 
 def build_request(data, model=DEFAULT_MODEL):
-    return {"model": model, "max_tokens": 400, "messages": [{"role": "user", "content": build_prompt(data)}]}
+    return {"model": model, "max_completion_tokens": 4000, "reasoning_effort": "low",
+            "messages": [{"role": "user", "content": build_prompt(data)}]}
 
 
 def is_local_url(url):
@@ -132,13 +134,19 @@ def call_local(data, model=DEFAULT_LOCAL_MODEL, url=DEFAULT_LOCAL_URL, opener=ur
     return (resp.get("message", {}).get("content") or "").strip()
 
 
-def call_api(data, key, model=DEFAULT_MODEL, opener=urllib.request.urlopen):
+def call_api(data, key, model=DEFAULT_MODEL, opener=urllib.request.urlopen, url=API_URL):
+    if not url.lower().startswith("https://"):
+        raise ValueError("remote address must be https")
     body = json.dumps(build_request(data, model)).encode()
-    req = urllib.request.Request(API_URL, data=body, method="POST", headers={
-        "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01"})
-    with opener(req, timeout=60) as r:
+    req = urllib.request.Request(url, data=body, method="POST", headers={
+        "content-type": "application/json", "Authorization": "Bearer " + key})
+    with opener(req, timeout=120) as r:
         resp = json.load(r)
-    return "".join(b.get("text", "") for b in resp.get("content", []) if b.get("type") == "text").strip()
+    choices = resp.get("choices") or [{}]
+    text = (choices[0].get("message", {}).get("content") or "").strip()
+    if not text:
+        raise ValueError("empty answer (finish_reason=%s)" % choices[0].get("finish_reason"))
+    return text
 
 
 def render_html(data, explanation, ai_text=None, ai_label="AI explanation (summary numbers only)"):
@@ -173,8 +181,9 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("json", help="file written by trace_analyzer.py --json")
     ap.add_argument("--html", metavar="FILE", help="write a one-file HTML dashboard")
-    ap.add_argument("--ai", action="store_true", help="also ask the Claude API (needs ANTHROPIC_API_KEY)")
-    ap.add_argument("--model", default=os.environ.get("QUBRO_MODEL", DEFAULT_MODEL), help="Claude model for --ai")
+    ap.add_argument("--remote", action="store_true", help="also ask the Meta Model API (needs META_API_KEY)")
+    ap.add_argument("--model", default=os.environ.get("QUBRO_MODEL", DEFAULT_MODEL), help="model id for --remote")
+    ap.add_argument("--remote-url", default=os.environ.get("QUBRO_REMOTE_URL", API_URL), help="https chat-completions address for --remote")
     ap.add_argument("--local", action="store_true", help="also ask a model on this computer (Ollama)")
     ap.add_argument("--local-model", default=os.environ.get("QUBRO_LOCAL_MODEL", DEFAULT_LOCAL_MODEL))
     ap.add_argument("--local-url", default=os.environ.get("QUBRO_LOCAL_URL", DEFAULT_LOCAL_URL))
@@ -200,17 +209,17 @@ def main(argv=None):
             except Exception as ex:
                 print("\n--local failed: %s (is 'ollama serve' running and the model pulled?)" % type(ex).__name__,
                       file=sys.stderr)
-    if a.ai and ai_text is None:
-        key = os.environ.get("ANTHROPIC_API_KEY")
+    if a.remote and ai_text is None:
+        key = os.environ.get("META_API_KEY")
         if not key:
-            print("\n--ai: ANTHROPIC_API_KEY is not set; skipped.", file=sys.stderr)
+            print("\n--remote: META_API_KEY is not set; skipped.", file=sys.stderr)
         else:
             try:
-                ai_text = call_api(data, key, a.model)
-                ai_label = "AI explanation (Claude API, summary numbers only)"
+                ai_text = call_api(data, key, a.model, url=a.remote_url)
+                ai_label = "Remote model explanation (%s, summary numbers only)" % a.model
                 print("\n--- %s ---\n%s\n(%s)" % (ai_label, ai_text, AI_NOTE))
             except Exception as ex:  # network / API errors must not hide the rule-based result
-                print("\n--ai failed: %s" % type(ex).__name__, file=sys.stderr)
+                print("\n--remote failed: %s %s" % (type(ex).__name__, str(ex)[:120] if isinstance(ex, ValueError) else ""), file=sys.stderr)
     if a.html:
         with open(a.html, "w") as f:
             f.write(render_html(data, text, ai_text, ai_label))

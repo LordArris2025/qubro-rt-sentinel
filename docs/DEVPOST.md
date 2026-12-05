@@ -30,7 +30,7 @@ In vehicles, robots, factory controllers and medical devices, a deadline missed 
 1. **Agent (C, on QNX).** Runs a 2 ms sampler at priority 50 and measures its response time with `ClockCycles()`. It streams JSON telemetry on TCP 9090. `--stress-test` creates the classic inversion on purpose (low thread holds a mutex, middle thread hogs the CPU, high thread waits); `--pi` creates the mutex with `PTHREAD_PRIO_INHERIT`.
 2. **Kernel trace.** `tracelogger` records the kernel events on the guest; `traceprinter` decodes them on the host.
 3. **Analyzer (Python).** Finds every contended `SYNC_MUTEX_LOCK`, finds the holder, adds up which threads ran while the waiter waited, and gives a verdict: `PRIORITY_INVERSION`, `BOUNDED_BLOCKING`, `INVERSION_CANDIDATE` or `UNKNOWN_HOLDER`.
-4. **Live dashboard, explanation and report.** `sentinel_dashboard.py` serves a web page on the host with a real-time chart of response and jitter, a green/red status badge and the thread priorities (replay of recorded frames: VERIFIED; run against the live agent on QNX with priority inheritance ON, one session: VERIFIED; no long run). `explain_trace.py` writes a plain-language explanation from fixed rules (offline) and a one-file HTML report. Optionally a local model (Ollama) or the Claude API can rewrite the text; the rule-based text always stays as the authoritative part.
+4. **Live dashboard, explanation and report.** `sentinel_dashboard.py` serves a web page on the host with a real-time chart of response and jitter, a green/red status badge and the thread priorities (replay of recorded frames: VERIFIED; run against the live agent on QNX with priority inheritance ON, one session: VERIFIED; no long run). `explain_trace.py` writes a plain-language explanation from fixed rules (offline) and a one-file HTML report. Optionally a local model (Ollama) or the Meta Model API (Muse Spark 1.3) can rewrite the text; the rule-based text always stays as the authoritative part.
 5. **Resource manager.** `sentinel_resmgr` registers `/dev/sentinel`; `cat /dev/sentinel` returns the latest telemetry frame.
 
 ## Where to look in the code
@@ -92,10 +92,10 @@ Run on real hardware (all numbers here are QEMU numbers); load-test and harden t
 ## Honest limits
 
 - QEMU numbers only; NOT MEASURED on real hardware.
-- The Claude API option (`--ai`) has not been called live (NOT MEASURED). The local-model option was run with two Nemotron 4B models; their answers are in `docs/evidence/explain-local-llm.txt` and one of them reversed the direction of priority inheritance.
+- The remote-model option (`--remote`, Meta Model API, Muse Spark 1.3) was called live once on one input and returned a correct rewrite (`docs/evidence/explain-remote-muse-spark.txt`); repeatability and other inputs are NOT MEASURED. The local-model option was run with two Nemotron 4B models; their answers are in `docs/evidence/explain-local-llm.txt` and one of them reversed the direction of priority inheritance.
 - The resource manager is a demo: one frame per `open()`, needs root, no authentication.
 - Full list: `docs/KNOWN_LIMITATIONS.md`.
 
 ## AI assistance
 
-Claude (Anthropic) was used as a coding and documentation assistant. The author ran all builds, QEMU sessions, measurements and traces, and the numbers come from those runs. By default no AI model is called by the project; the optional `--local` and `--ai` flags are described in `PRIVACY.md`.
+Claude (Anthropic) was used as a coding and documentation assistant. The author ran all builds, QEMU sessions, measurements and traces, and the numbers come from those runs. By default no AI model is called by the project; the optional `--local` and `--remote` flags are described in `PRIVACY.md`.

@@ -1,5 +1,8 @@
 # Changelog
 
+## v2.6.8 (2026-12-06)
+- The optional remote explanation now targets the Meta Model API (Muse Spark 1.3, OpenAI-style chat completions at `api.meta.ai`) instead of the Claude API. Flag `--ai` is now `--remote`; key variable `META_API_KEY`; `--remote-url` must be https. Tests updated (fake connection). The request uses `reasoning_effort` low and 4000 tokens because the model reasons first (a 1500-token limit gave an empty answer); an empty answer is reported with its finish reason. Evidence: one live run on 2026-12-06 (`docs/evidence/explain-remote-muse-spark.txt`), one input. The rule-based text stays the authoritative part.
+
 ## v2.6.7 (2026-12-05)
 - Evidence: 30-minute run of the baseline agent on QNX 8.0 under QEMU, one run (`docs/evidence/stability-30min-qemu.txt`): agent alive at the end, 36,000 frames received, 1,513 of 900,000 periods missed, worst response 505.9 us, worst jitter 100.8 ms (cause not investigated), memory not measured.
 
