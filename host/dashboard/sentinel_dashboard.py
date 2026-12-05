@@ -301,9 +301,9 @@ pre{white-space:pre-wrap;margin:0;font:13px/1.45 ui-monospace,Consolas,monospace
 <header><h1>Qubro RT-Sentinel</h1><span class="chip" id="link">link: starting</span><span class="chip" id="mode">-</span></header>
 <div class="grid">
  <div class="card"><h2>Status</h2><div id="badge" class="ok">-</div><div class="sub" id="badgesub">no frames yet</div></div>
- <div class="card"><h2>Worst response (last 50 ms)</h2><div class="big" id="resp">-</div><div class="sub">sampler, microseconds</div></div>
- <div class="card"><h2>Worst jitter (last 50 ms)</h2><div class="big" id="jit">-</div><div class="sub">microseconds</div></div>
- <div class="card"><h2>Missed periods</h2><div class="big" id="missed">-</div><div class="sub">in the last window</div></div>
+ <div class="card"><h2>Worst response (last 1 s)</h2><div class="big" id="resp">-</div><div class="sub">sampler, microseconds</div></div>
+ <div class="card"><h2>Worst jitter (last 1 s)</h2><div class="big" id="jit">-</div><div class="sub">microseconds</div></div>
+ <div class="card"><h2>Missed periods</h2><div class="big" id="missed">-</div><div class="sub">in the last second</div></div>
  <div class="card"><h2>Alerts in view</h2><div class="big" id="alerts">-</div><div class="sub" id="alertsub">frames above threshold</div></div>
 </div>
 <div class="cols"><div class="card"><h2>Response and jitter, logarithmic scale</h2><canvas id="cv" aria-label="Line chart of worst response and worst jitter per frame"></canvas>
@@ -321,9 +321,10 @@ function setLink(l){$("link").textContent="link: "+l}
 function add(f){S.frames.push(f);if(S.frames.length>300)S.frames.shift();track(f);schedule()}
 let pend=false;function schedule(){if(!pend){pend=true;requestAnimationFrame(()=>{pend=false;render()})}}
 function render(){const F=S.frames;if(!F.length)return;const f=F[F.length-1];
- const b=$("badge");b.textContent=f.alert?"ALERT":"OK";b.className=f.alert?"bad":"ok";
- $("badgesub").textContent="threshold "+fmt(S.th)+(f.alert?" exceeded":" not exceeded");
- $("resp").textContent=fmt(f.resp_max);$("jit").textContent=fmt(f.jit_max);$("missed").textContent=f.missed;
+ const W=F.slice(-20),al=W.some(x=>x.alert),rm=Math.max(...W.map(x=>x.resp_max)),jm=Math.max(...W.map(x=>x.jit_max)),ms=W.reduce((a,x)=>a+(x.missed||0),0);
+ const b=$("badge");b.textContent=al?"ALERT":"OK";b.className=al?"bad":"ok";
+ $("badgesub").textContent="threshold "+fmt(S.th)+(al?" exceeded in the last second":" not exceeded in the last second");
+ $("resp").textContent=fmt(rm);$("jit").textContent=fmt(jm);$("missed").textContent=ms;
  const a=F.filter(x=>x.alert).length;$("alerts").textContent=a;$("alertsub").textContent="of "+F.length+" frames in view";
  $("mode").textContent=(f.stress?"stress test":"no stress")+(f.stress?(f.pi?", priority inheritance ON":", priority inheritance OFF"):"");
  const rows=Object.keys(S.prio).sort((x,y)=>x-y).map(t=>{const p=S.prio[t];const r=p.lo===p.hi?p.lo:p.lo+" to "+p.hi;

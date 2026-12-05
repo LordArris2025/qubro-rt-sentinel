@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.6.2 (2026-12-05)
+- Dashboard: the status badge, the worst response, the worst jitter and the missed periods now cover the last second (20 frames) instead of the last frame. Run against the live agent in stress mode, the single-frame values flickered between ALERT and OK because some 50 ms frames contain no blocked lock. The chart still shows every frame.
+- The dashboard was run by the author against the live agent on QNX 8.0 under QEMU (stress test without PI): link live, ALERT, worst response about 21 ms, thread 3 constant at priority 10. The run with priority inheritance and the evidence screenshot follow in the next version.
+
 ## v2.6.1 (2026-12-05)
 - The dashboard was started by the author with `--replay bench/runs/v13_nopi.jsonl` (recorded frames of the stress run without priority inheritance) and shown in Chrome: status ALERT, worst response 21.1 ms, 208 of 300 frames above the 1 ms threshold, priority inheritance OFF, thread 3 constant at priority 10. Screenshot: `docs/evidence/dashboard-replay-v13_nopi.png`. Run against the live agent is still PENDING.
 - Fixed the README row that said 8 dashboard tests; there are 9.
