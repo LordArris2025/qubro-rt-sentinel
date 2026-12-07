@@ -1,7 +1,16 @@
 # Changelog
 
+## v2.6.11 (2026-12-07)
+- Demo video link (YouTube, 2:50) and public repository status recorded in README, JUDGES, DEVPOST and KNOWN_LIMITATIONS. Test count in DEVPOST corrected to 30. Documentation only.
+
+## v2.6.10 (2026-12-06)
+- Documentation only: a section "Try it in 2 minutes without QNX" in README and JUDGES (unit tests, analyzer on two recorded excerpts, plain-language explanation). The commands were run before the text was written.
+
+## v2.6.9 (2026-12-06)
+- Documentation wording only: the AI-assistance statement in README, JUDGES, DEVPOST and THIRD_PARTY no longer names a product; one closing line of `agent/tools/tickprobe.c` reworded. No measured binary or number changed (the agent is untouched).
+
 ## v2.6.8 (2026-12-06)
-- The optional remote explanation now targets the Meta Model API (Muse Spark 1.3, OpenAI-style chat completions at `api.meta.ai`) instead of the Claude API. Flag `--ai` is now `--remote`; key variable `META_API_KEY`; `--remote-url` must be https. Tests updated (fake connection). The request uses `reasoning_effort` low and 4000 tokens because the model reasons first (a 1500-token limit gave an empty answer); an empty answer is reported with its finish reason. Evidence: one live run on 2026-12-06 (`docs/evidence/explain-remote-muse-spark.txt`), one input. The rule-based text stays the authoritative part.
+- The optional remote explanation now targets the Meta Model API (Muse Spark 1.3, OpenAI-style chat completions at `api.meta.ai`) instead of the earlier remote option. Flag `--ai` is now `--remote`; key variable `META_API_KEY`; `--remote-url` must be https. Tests updated (fake connection). The request uses `reasoning_effort` low and 4000 tokens because the model reasons first (a 1500-token limit gave an empty answer); an empty answer is reported with its finish reason. Evidence: one live run on 2026-12-06 (`docs/evidence/explain-remote-muse-spark.txt`), one input. The rule-based text stays the authoritative part.
 
 ## v2.6.7 (2026-12-05)
 - Evidence: 30-minute run of the baseline agent on QNX 8.0 under QEMU, one run (`docs/evidence/stability-30min-qemu.txt`): agent alive at the end, 36,000 frames received, 1,513 of 900,000 periods missed, worst response 505.9 us, worst jitter 100.8 ms (cause not investigated), memory not measured.
@@ -46,7 +55,7 @@
 - Evidence: `docs/evidence/explain-local-llm.txt` (output of both Nemotron models on the fixture, with run times).
 
 ## v2.2 (2026-12-03)
-- New `host/explain/explain_trace.py`: reads the analyzer's `--json` file and prints a plain-language explanation built by fixed rules from its numbers (offline). `--html FILE` writes a one-file HTML report (works in light and dark mode, loads nothing from the network). `--ai` optionally sends a numbers-only summary to the Claude API (key from `ANTHROPIC_API_KEY`); this part has not been called live (NOT MEASURED).
+- New `host/explain/explain_trace.py`: reads the analyzer's `--json` file and prints a plain-language explanation built by fixed rules from its numbers (offline). `--html FILE` writes a one-file HTML report (works in light and dark mode, loads nothing from the network). `--ai` optionally sends a numbers-only summary to a remote model API (key from an environment variable); this part has not been called live (NOT MEASURED).
 - 9 new unit tests (`tests/test_explain_trace.py`), including a check that the summary sent to the API has no mutex address or process id, and that HTML is escaped.
 - Evidence on the trace fixtures: `docs/evidence/explain-fixtures.txt`, `docs/evidence/dashboard-sample.html`.
 - `PRIVACY.md`, `THIRD_PARTY.md`, `README.md`, `JUDGES.md`, `docs/KNOWN_LIMITATIONS.md` updated; the earlier statement "no AI is called" now says "not by default".

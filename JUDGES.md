@@ -10,8 +10,8 @@ Status words: **VERIFIED** = observed on a QNX 8.0 guest (or checked in this rep
 | Category | Developer Tooling & Host Tools |
 | Bonus entries | Best Codelab / Tutorial ([CODELAB.md](CODELAB.md)); Best use of QNX-specific Technologies ([docs/QNX_EVIDENCE.md](docs/QNX_EVIDENCE.md)) |
 | Platform | QNX SDP 8.0, target OS 8.0.0 `x86pc`, QEMU x86_64 guest, `qcc` variant `gcc_ntox86_64` |
-| Version | v2.6.8, see [CHANGELOG.md](CHANGELOG.md) |
-| Demo video | PENDING |
+| Version | v2.6.11, see [CHANGELOG.md](CHANGELOG.md) |
+| Demo video | https://youtu.be/2m06sfNJhA4 (2:50) |
 
 ## 30-second summary
 
@@ -46,7 +46,7 @@ Sources: [bench/RESULTS.md](bench/RESULTS.md), [docs/evidence/TRACE_NOTES.md](do
 | Build and run instructions: QNX version, target, toolchain | [README.md](README.md) "Build and run", [CODELAB.md](CODELAB.md) | VERIFIED (steps were run by the author); host build, tests and doc checks re-run from a clean clone VERIFIED ([evidence](docs/evidence/clean-clone-build.txt)); guest steps not re-run from the clone |
 | Text description of features | [README.md](README.md) | VERIFIED; Devpost text drafted in [docs/DEVPOST.md](docs/DEVPOST.md), form submission PENDING |
 | QNX use identified by file and function | [docs/QNX_EVIDENCE.md](docs/QNX_EVIDENCE.md) | VERIFIED |
-| Demo video, public on YouTube, under 3 minutes, footage on the target | link will be added to the README | PENDING |
+| Demo video, public on YouTube, under 3 minutes, footage on the target | https://youtu.be/2m06sfNJhA4 | VERIFIED (2:50; public visibility stated by the author) |
 | Category selected | Developer Tooling & Host Tools | PENDING (Devpost form) |
 | Codelab URL in the designated field | [CODELAB.md](CODELAB.md) | PENDING (needs the public repository URL) |
 | New or significantly updated during the submission period | `git log --reverse` (first commit 4f4963e, 2026-12-01) | VERIFIED |
@@ -67,10 +67,26 @@ Sources: [bench/RESULTS.md](bench/RESULTS.md), [docs/evidence/TRACE_NOTES.md](do
 
 QNX documents a manual way to find priority inversion with the IDE System Profiler: find the slow time window, zoom the timeline, read the thread states (for example Semaphore Blocked) and step through the event log ([Detecting priority inversion, QNX SDP 8.0](https://qnx.com/developers/docs/8.0/com.qnx.doc.ide.userguide/topic/detecting_priority_inversion.html)). RT-Sentinel automates that reading for mutexes: it takes the kernel trace and reports, for every blocked lock, the waiter, the holder, the threads that ran in between and a verdict, with live telemetry and a dashboard, and it checks the fix with `PTHREAD_PRIO_INHERIT`. It does not replace the System Profiler. We do not claim that no other tool or project does something similar; this was checked on the web on 2026-12-05 and only partly (QNX documentation and a few hackathon pages).
 
+## Try it in 2 minutes without QNX
+
+You do not need QNX, QEMU or a license for this. It needs only Python 3.9+ on Linux or macOS and runs the host-side tools on kernel-trace excerpts that were recorded on QNX 8.0 under QEMU (the QNX parts, the agent and the resource manager, are shown in the video and in the code).
+
+```bash
+git clone https://github.com/LordArris2025/qubro-rt-sentinel && cd qubro-rt-sentinel
+python3 -m unittest discover -s tests          # 30 tests, ends with OK
+python3 host/analyzer/trace_analyzer.py tests/fixtures/excerpt_nopi.txt --pid 761885 --prio 2=50 --prio 3=10 --prio 4=30 --json /tmp/nopi.json
+python3 host/explain/explain_trace.py /tmp/nopi.json
+python3 host/analyzer/trace_analyzer.py tests/fixtures/excerpt_pi.txt --pid 843805 --prio 2=50 --prio 3=10 --prio 4=30
+```
+
+Expected: the first analyzer run ends with `PRIORITY_INVERSION 1` (the middle-priority thread, tid 4, ran 85% of the window while the holder, tid 3, could not run); the explanation prints the same in plain words and names priority inheritance as the fix; the last run (the same program with priority inheritance) ends with `BOUNDED_BLOCKING 1`. These are two short excerpts, not the full 3 s traces; the full numbers are in `bench/REPEATS.md`.
+
+To see the dashboard on recorded frames: `python3 host/dashboard/sentinel_dashboard.py --replay bench/runs/v13_nopi.jsonl --loop`, then open http://127.0.0.1:8080 (stop it with Ctrl+C).
+
 ## How to reproduce
 
 Follow [CODELAB.md](CODELAB.md) (step by step) or "Build and run" in [README.md](README.md). Unit tests of the analyzer need only Python: `python3 -m unittest discover -s tests`.
 
 ## AI assistance
 
-This project was developed with Claude (Anthropic) as a coding and documentation assistant. Builds, measurements and traces were run by the author on QNX. See [THIRD_PARTY.md](THIRD_PARTY.md).
+This project was developed with AI coding and documentation assistance. Builds, measurements and traces were run by the author on QNX. See [THIRD_PARTY.md](THIRD_PARTY.md).

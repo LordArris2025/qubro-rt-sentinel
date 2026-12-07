@@ -14,7 +14,7 @@ A native C agent for QNX SDP 8.0 measures real-time scheduling jitter with `Cloc
 | Toolchain | `qcc`, variant `gcc_ntox86_64` |
 | Host | Linux x86_64 with KVM, Python 3.9+ (standard library only) |
 | License | MIT, see [LICENSE](LICENSE) |
-| Version | v2.6.8, see [CHANGELOG.md](CHANGELOG.md) |
+| Version | v2.6.11, see [CHANGELOG.md](CHANGELOG.md) |
 
 ## Documents (reading order)
 
@@ -45,7 +45,8 @@ Status words: **VERIFIED** = observed on a QNX 8.0 guest and the evidence is in 
 | Optional remote-model explanation: `--remote` sends a numbers-only summary to the Meta Model API (Muse Spark 1.3) | VERIFIED (one run, one input) | one live call on 2026-12-06 returned a correct rewrite, see `docs/evidence/explain-remote-muse-spark.txt`; request and parsing are also unit-tested with a fake connection |
 | Repeated runs (3 per scenario) with spread | VERIFIED (QEMU) | [bench/REPEATS.md](bench/REPEATS.md), raw data in `bench/runs/repeats/` |
 | Priority boost with PI observed | VERIFIED (QEMU) | thread 3 reports priority 10 to 50 with PI and 10 to 10 without ([bench/REPEATS.md](bench/REPEATS.md)); base priorities in [docs/evidence/guest-qemu.txt](docs/evidence/guest-qemu.txt) |
-| Public repository, demo video | PENDING | the repository is made public just before submission |
+| Public repository | VERIFIED (stated by the author) | the repository is public |
+| Demo video (YouTube, 2:50) | VERIFIED (public visibility stated by the author) | https://youtu.be/2m06sfNJhA4 |
 | Real hardware (Raspberry Pi 4 or x86 board) | NOT MEASURED | all numbers below are QEMU numbers |
 | `make ARCH=aarch64` | NOT MEASURED | the Makefile has the variant; never built |
 
@@ -78,6 +79,22 @@ In the telemetry of all three PI runs the lock holder (thread 3) reports priorit
 Automatic analysis of the full 3 s traces of the first capture (v1.4): without PI, 40 contended locks, all `PRIORITY_INVERSION`, mean wait 21,191.0 us, max 21,317.3 us; with PI, 42 contended locks, all `BOUNDED_BLOCKING`, mean 3,031.0 us, max 3,072.0 us. Reports: [no PI](docs/evidence/analyzer-nopi-qemu.txt), [PI](docs/evidence/analyzer-pi-qemu.txt).
 
 Caveats for the first measurements: one run per scenario, runs of different length, one 84.7 ms baseline outlier (probably QEMU host scheduling), baseline recorded with agent v1.1. Three repeated runs show spread but are too few for confidence intervals. Full list in [bench/RESULTS.md](bench/RESULTS.md). QEMU numbers are not hardware numbers.
+
+## Try it in 2 minutes without QNX
+
+You do not need QNX, QEMU or a license for this. It needs only Python 3.9+ on Linux or macOS and runs the host-side tools on kernel-trace excerpts that were recorded on QNX 8.0 under QEMU (the QNX parts, the agent and the resource manager, are shown in the video and in the code).
+
+```bash
+git clone https://github.com/LordArris2025/qubro-rt-sentinel && cd qubro-rt-sentinel
+python3 -m unittest discover -s tests          # 30 tests, ends with OK
+python3 host/analyzer/trace_analyzer.py tests/fixtures/excerpt_nopi.txt --pid 761885 --prio 2=50 --prio 3=10 --prio 4=30 --json /tmp/nopi.json
+python3 host/explain/explain_trace.py /tmp/nopi.json
+python3 host/analyzer/trace_analyzer.py tests/fixtures/excerpt_pi.txt --pid 843805 --prio 2=50 --prio 3=10 --prio 4=30
+```
+
+Expected: the first analyzer run ends with `PRIORITY_INVERSION 1` (the middle-priority thread, tid 4, ran 85% of the window while the holder, tid 3, could not run); the explanation prints the same in plain words and names priority inheritance as the fix; the last run (the same program with priority inheritance) ends with `BOUNDED_BLOCKING 1`. These are two short excerpts, not the full 3 s traces; the full numbers are in `bench/REPEATS.md`.
+
+To see the dashboard on recorded frames: `python3 host/dashboard/sentinel_dashboard.py --replay bench/runs/v13_nopi.jsonl --loop`, then open http://127.0.0.1:8080 (stop it with Ctrl+C).
 
 ## Build and run (the path that was tested)
 
@@ -246,7 +263,7 @@ CHANGELOG.md
 
 ## AI assistance disclosure
 
-This project was developed with Claude (Anthropic) as a coding and documentation assistant. Builds, measurements and kernel traces were run by the author on QNX. By default the tool calls no AI model; the optional `--remote` flag of `host/explain/explain_trace.py` calls the Meta Model API (see [PRIVACY.md](PRIVACY.md)). Details in [THIRD_PARTY.md](THIRD_PARTY.md).
+This project was developed with AI coding and documentation assistance. Builds, measurements and kernel traces were run by the author on QNX. By default the tool calls no AI model; the optional `--remote` flag of `host/explain/explain_trace.py` calls the Meta Model API (see [PRIVACY.md](PRIVACY.md)). Details in [THIRD_PARTY.md](THIRD_PARTY.md).
 
 ## License and trademarks
 

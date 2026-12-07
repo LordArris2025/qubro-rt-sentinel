@@ -10,9 +10,9 @@ Status words as everywhere in this repository: **VERIFIED** = observed and the e
 | Category | Developer Tooling & Host Tools |
 | Bonus entries | Best Codelab / Tutorial; Best use of QNX-specific Technologies |
 | Tagline (under 60 characters) | Find priority inversion on QNX from kernel traces |
-| Code repository | https://github.com/LordArris2025/qubro-rt-sentinel (public before submission: PENDING) |
+| Code repository | https://github.com/LordArris2025/qubro-rt-sentinel (public) |
 | Codelab / tutorial | CODELAB.md in the repository |
-| Demo video | PENDING (link added after upload) |
+| Demo video | https://youtu.be/2m06sfNJhA4 |
 | Built with | QNX SDP 8.0, qcc, C (agent, resource manager), Python 3 standard library (analyzer, explanation, report), QEMU/KVM, tracelogger / traceprinter |
 
 ## Short description
@@ -64,7 +64,7 @@ With priority inheritance the telemetry shows the lock holder raised from priori
 
 ## How we built it
 
-Host: Manjaro Linux with QNX SDP 8.0; the agent and the resource manager are built with `qcc` (`gcc_ntox86_64`). Guest: the QNX 8.0 Quick Start image under QEMU/KVM. The analyzer and the explanation layer are Python standard library only, with 21 unit tests. A clean clone of the repository was built and produced the same agent binary (md5) that was measured on the guest.
+Host: Manjaro Linux with QNX SDP 8.0; the agent and the resource manager are built with `qcc` (`gcc_ntox86_64`). Guest: the QNX 8.0 Quick Start image under QEMU/KVM. The analyzer and the explanation layer are Python standard library only, with 30 unit tests. A clean clone of the repository was built and produced the same agent binary (md5) that was measured on the guest.
 
 ## QNX-specific technologies used
 
@@ -98,4 +98,4 @@ Run on real hardware (all numbers here are QEMU numbers); load-test and harden t
 
 ## AI assistance
 
-Claude (Anthropic) was used as a coding and documentation assistant. The author ran all builds, QEMU sessions, measurements and traces, and the numbers come from those runs. By default no AI model is called by the project; the optional `--local` and `--remote` flags are described in `PRIVACY.md`.
+AI coding and documentation assistance was used. The author ran all builds, QEMU sessions, measurements and traces, and the numbers come from those runs. By default no AI model is called by the project; the optional `--local` and `--remote` flags are described in `PRIVACY.md`.

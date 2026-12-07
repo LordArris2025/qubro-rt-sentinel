@@ -115,6 +115,6 @@ int main(void) {
         printf("  %-22s %d wake-ups in ~1 s (ideal %d)\n", "", wakes, 1000000 / per_us[i]);
     }
 
-    printf("\nPaste this whole output back to Claude.\n");
+    printf("\nPaste this whole output into your notes.\n");
     return 0;
 }
