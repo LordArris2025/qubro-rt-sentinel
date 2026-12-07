@@ -10,8 +10,8 @@ Status words: **VERIFIED** = observed on a QNX 8.0 guest (or checked in this rep
 | Category | Developer Tooling & Host Tools |
 | Bonus entries | Best Codelab / Tutorial ([CODELAB.md](CODELAB.md)); Best use of QNX-specific Technologies ([docs/QNX_EVIDENCE.md](docs/QNX_EVIDENCE.md)) |
 | Platform | QNX SDP 8.0, target OS 8.0.0 `x86pc`, QEMU x86_64 guest, `qcc` variant `gcc_ntox86_64` |
-| Version | v2.6.12, see [CHANGELOG.md](CHANGELOG.md) |
-| Demo video | https://youtu.be/2m06sfNJhA4 (2:50) |
+| Version | v2.6.13, see [CHANGELOG.md](CHANGELOG.md) |
+| Demo video | https://youtu.be/4eYLut5tXlY (2:50) |
 
 ## 30-second summary
 
@@ -46,7 +46,7 @@ Sources: [bench/RESULTS.md](bench/RESULTS.md), [docs/evidence/TRACE_NOTES.md](do
 | Build and run instructions: QNX version, target, toolchain | [README.md](README.md) "Build and run", [CODELAB.md](CODELAB.md) | VERIFIED (steps were run by the author); host build, tests and doc checks re-run from a clean clone VERIFIED ([evidence](docs/evidence/clean-clone-build.txt)); guest steps not re-run from the clone |
 | Text description of features | [README.md](README.md) | VERIFIED; Devpost text drafted in [docs/DEVPOST.md](docs/DEVPOST.md), form submission PENDING |
 | QNX use identified by file and function | [docs/QNX_EVIDENCE.md](docs/QNX_EVIDENCE.md) | VERIFIED |
-| Demo video, public on YouTube, under 3 minutes, footage on the target | https://youtu.be/2m06sfNJhA4 | VERIFIED (2:50; public visibility stated by the author) |
+| Demo video, public on YouTube, under 3 minutes, footage on the target | https://youtu.be/4eYLut5tXlY | VERIFIED (2:50; public visibility stated by the author) |
 | Category selected | Developer Tooling & Host Tools | PENDING (Devpost form) |
 | Codelab URL in the designated field | [CODELAB.md](CODELAB.md) | PENDING (needs the public repository URL) |
 | New or significantly updated during the submission period | `git log --reverse` (first commit 4f4963e, 2026-12-01) | VERIFIED |

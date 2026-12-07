@@ -1,5 +1,8 @@
 # Changelog
 
+## v2.6.13 (2026-12-07)
+- Demo video re-uploaded (same footage and narration, two slides corrected to match the code: the optional remote model is the Meta Model API). New link in README, JUDGES and DEVPOST. Documentation only.
+
 ## v2.6.12 (2026-12-07)
 - License changed from MIT to GNU AGPL-3.0 by the copyright holder (single author). `LICENSE` is the official AGPL-3.0 text; README, JUDGES and THIRD_PARTY updated. Earlier tags and commits were published under MIT; the change applies from this version. No code changed.
 

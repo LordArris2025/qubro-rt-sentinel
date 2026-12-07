@@ -12,7 +12,7 @@ Status words as everywhere in this repository: **VERIFIED** = observed and the e
 | Tagline (under 60 characters) | Find priority inversion on QNX from kernel traces |
 | Code repository | https://github.com/LordArris2025/qubro-rt-sentinel (public) |
 | Codelab / tutorial | CODELAB.md in the repository |
-| Demo video | https://youtu.be/2m06sfNJhA4 |
+| Demo video | https://youtu.be/4eYLut5tXlY |
 | Built with | QNX SDP 8.0, qcc, C (agent, resource manager), Python 3 standard library (analyzer, explanation, report), QEMU/KVM, tracelogger / traceprinter |
 
 ## Short description

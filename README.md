@@ -14,7 +14,7 @@ A native C agent for QNX SDP 8.0 measures real-time scheduling jitter with `Cloc
 | Toolchain | `qcc`, variant `gcc_ntox86_64` |
 | Host | Linux x86_64 with KVM, Python 3.9+ (standard library only) |
 | License | GNU AGPL-3.0, see [LICENSE](LICENSE) |
-| Version | v2.6.12, see [CHANGELOG.md](CHANGELOG.md) |
+| Version | v2.6.13, see [CHANGELOG.md](CHANGELOG.md) |
 
 ## Documents (reading order)
 
@@ -46,7 +46,7 @@ Status words: **VERIFIED** = observed on a QNX 8.0 guest and the evidence is in 
 | Repeated runs (3 per scenario) with spread | VERIFIED (QEMU) | [bench/REPEATS.md](bench/REPEATS.md), raw data in `bench/runs/repeats/` |
 | Priority boost with PI observed | VERIFIED (QEMU) | thread 3 reports priority 10 to 50 with PI and 10 to 10 without ([bench/REPEATS.md](bench/REPEATS.md)); base priorities in [docs/evidence/guest-qemu.txt](docs/evidence/guest-qemu.txt) |
 | Public repository | VERIFIED (stated by the author) | the repository is public |
-| Demo video (YouTube, 2:50) | VERIFIED (public visibility stated by the author) | https://youtu.be/2m06sfNJhA4 |
+| Demo video (YouTube, 2:50) | VERIFIED (public visibility stated by the author) | https://youtu.be/4eYLut5tXlY |
 | Real hardware (Raspberry Pi 4 or x86 board) | NOT MEASURED | all numbers below are QEMU numbers |
 | `make ARCH=aarch64` | NOT MEASURED | the Makefile has the variant; never built |
 
