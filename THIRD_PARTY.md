@@ -7,7 +7,7 @@
 | Python standard library | Host collector, analyzer, tests, `scripts/doc_check.py` | PSF License | No third-party Python packages are required. |
 | Mermaid (rendered by the Git hosting site) | Diagrams in `docs/` | MIT | Diagram text only; nothing is bundled. |
 
-All source code in this repository is original work under the MIT license (see [LICENSE](LICENSE)). QNX is a trademark of BlackBerry Limited. This is an independent community project, not affiliated with or endorsed by BlackBerry or QNX. No QNX logos or marks are used as branding.
+All source code in this repository is original work under the GNU AGPL-3.0 license (see [LICENSE](LICENSE)). QNX is a trademark of BlackBerry Limited. This is an independent community project, not affiliated with or endorsed by BlackBerry or QNX. No QNX logos or marks are used as branding.
 
 ## AI assistance disclosure
 

@@ -1,5 +1,8 @@
 # Changelog
 
+## v2.6.12 (2026-12-07)
+- License changed from MIT to GNU AGPL-3.0 by the copyright holder (single author). `LICENSE` is the official AGPL-3.0 text; README, JUDGES and THIRD_PARTY updated. Earlier tags and commits were published under MIT; the change applies from this version. No code changed.
+
 ## v2.6.11 (2026-12-07)
 - Demo video link (YouTube, 2:50) and public repository status recorded in README, JUDGES, DEVPOST and KNOWN_LIMITATIONS. Test count in DEVPOST corrected to 30. Documentation only.
 

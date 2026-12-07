@@ -13,8 +13,8 @@ A native C agent for QNX SDP 8.0 measures real-time scheduling jitter with `Cloc
 | Target | QEMU guest, x86_64 (Quick Start image, `mkqnximage`) |
 | Toolchain | `qcc`, variant `gcc_ntox86_64` |
 | Host | Linux x86_64 with KVM, Python 3.9+ (standard library only) |
-| License | MIT, see [LICENSE](LICENSE) |
-| Version | v2.6.11, see [CHANGELOG.md](CHANGELOG.md) |
+| License | GNU AGPL-3.0, see [LICENSE](LICENSE) |
+| Version | v2.6.12, see [CHANGELOG.md](CHANGELOG.md) |
 
 ## Documents (reading order)
 
@@ -267,4 +267,4 @@ This project was developed with AI coding and documentation assistance. Builds, 
 
 ## License and trademarks
 
-MIT. QNX is a trademark of BlackBerry Limited. This is an independent community project, not affiliated with or endorsed by BlackBerry or QNX. No license keys, credentials or personal data are stored in this repository.
+GNU Affero General Public License v3.0 (AGPL-3.0), see [LICENSE](LICENSE). Copyright (c) 2026 LordArris2025. QNX is a trademark of BlackBerry Limited. This is an independent community project, not affiliated with or endorsed by BlackBerry or QNX. No license keys, credentials or personal data are stored in this repository.
